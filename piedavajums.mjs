@@ -43,10 +43,10 @@ ${field("o-phone", "Tavs tālrunis", 'name="phone" type="tel" inputmode="tel" en
 `;
 const swap = (from, to) => { if (!page.includes(from)) throw new Error(`Not found: ${from}`); page = page.replace(from, () => to); };
 swap('<script src="assets/site.js" defer>', popup + '<script src="assets/site.js" defer>');
-// Contacts are right above, so the footer has the logo, the shop and the legal line.
+// Contacts are right above, so the footer has the logo, three links and the legal line.
 const logo = page.match(/assets\/img\/virte-logo-balts[^"]*\.svg/)[0];
 const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M9.500 3.500 15 9l-5.500 5.500" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>';
-const links = [["E-veikals", "https://veikals.virte.lv/collections/all"]];
+const links = [["E-veikals", "https://veikals.virte.lv/collections/all"], ["Facebook", "https://www.facebook.com/virtetehnologies"], ["YouTube", "https://www.youtube.com/channel/UC7ebjeBWPFw4NR-KtK32ggA"]];
 page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"><p class="foot-made">Ražojam Limbažos jau 20 gadus.</p></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}${arrow}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="privacy.html">Privātums</a></p></footer>`);
 // A landing page has no menu: only the phone number stays at the top.
 swap('</header>', '<a class="head-shop" href="https://veikals.virte.lv/collections/all">E-veikals</a><a class="head-call" href="tel:+37129620679">29 620 679</a></header>');
@@ -72,8 +72,7 @@ swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2><
 <div id="cenas"><h2 data-later="Komplekta cena">Izvēlies komplektu</h2>
 <div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi, vienreizējs maksājums</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
 <div class="terms"><dl data-until><div><dt>līdz 31. janvārim</dt><dd>jānoslēdz līgums, lai saņemtu šo cenu</dd></div><div><dt>100 € nedēļā</dt><dd>maksājam tev, ja piegāde kavējas</dd></div><div><dt>10 gadi</dt><dd>garantija korpusam</dd></div></dl>
-<p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Komplekts der zemei, kas uzsūc ūdeni. Atsevišķi jāpērk pieslēguma caurules, elektrības kabelis un oļi (7&#8288;–&#8288;8&nbsp;m³).</p></div>
-<a class="to-shop" href="https://veikals.virte.lv/collections/all"><span>Vajag tikai iekārtu vai detaļas?</span><b>Atvērt e-veikalu</b>${arrow}</a></div>
+<p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Komplekts der zemei, kas uzsūc ūdeni. Atsevišķi jāpērk pieslēguma caurules, elektrības kabelis un oļi (7&#8288;–&#8288;8&nbsp;m³).</p></div></div>
 </section>
 ${formAt}`);
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');

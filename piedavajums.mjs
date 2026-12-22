@@ -19,7 +19,7 @@ const offer = {
 const here = new URL("./", import.meta.url), at = (f) => new URL(f, here);
 for (const s of ["latin", "latin-ext"]) copyFileSync(at(`photos/open-sans-${s}.woff2`), at(`site/assets/fonts/open-sans-${s}.woff2`));
 copyFileSync(at("photos/biovrt-izgriezts.webp"), at("site/assets/img/biovrt-izgriezts.webp"));
-for (const f of ["biovrt-liels", "komplekts"]) copyFileSync(at(`photos/${f}.webp`), at(`site/assets/img/${f}.webp`));
+for (const f of ["komplekts"]) copyFileSync(at(`photos/${f}.webp`), at(`site/assets/img/${f}.webp`));
 let page = readFileSync(at("site/index.html"), "utf8");
 const attributes = page.match(/<form class="enquiry"[^>]*>/)[0].replace("enquiry-lv", "piedavajums");
 const field = (id, label, more, error) => `<div><label for="${id}">${label}</label><input id="${id}" required aria-describedby="${id}-error" ${more}><p class="error" id="${id}-error" hidden>${error}</p></div>`;
@@ -52,9 +52,9 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 swap('</header>', '<a class="head-shop" href="https://veikals.virte.lv/">E-veikals</a><a class="head-call" href="tel:+37129620679">29 620 679</a></header>');
 // The first screen: what it is, what it costs, two buttons.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt 29 620 679</a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Attīrīšanas iekārta mājai, kurai nav pilsētas kanalizācijas. Atvedam ar visām detaļām.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31.&nbsp;janvārim.</p>', `<p class="lead">Attīrīšanas iekārta mājai, kurai nav pilsētas kanalizācijas. Atvedam ar visām detaļām.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
 swap('<div class="words"><h1>', `<div class="words"><a class="rating" href="${google.link}">${stars(google.rating)}<span>${String(google.rating).replace(".", ",")} no 5 Google, ${google.count}</span></a><h1>`);
-// Under the grass: the tank with its real size, then the whole kit and the prices.
+// A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
 const parts = [
   ["Iekārta", 84, 44, "1222,112 1616,124 1612,220 1584,222 1508,640 1580,662 1300,688 1125,572 1180,566 1215,204 1203,196"],
@@ -66,21 +66,16 @@ const parts = [
   ["Ģeotekstils", 46, 87, "630,708 846,682 1034,850 1030,870 900,942 566,942 478,810"],
   ["Ventilācija", 6.8, 68, "56,406 136,406 154,852 102,860 72,440"],
 ];
-swap('<section class="steps tone-panel" id="gaita">', `<section class="deep" id="iekarta">
-<div class="tank"><img src="assets/img/biovrt-liels.webp" alt="Attīrīšanas iekārta BioVRT griezumā"><span class="high"><b>2 m</b></span><span class="wide"><b>1,27 m</b></span></div>
-<div><h2>Kā tas strādā</h2>
-<ol class="way"><li>Ūdens no virtuves, dušas un tualetes ietek iekārtā.</li><li>Iekārta attīra līdz 95% notekūdeņu.</li><li>Attīrītais ūdens iesūcas zemē. Tas nesmird.</li></ol>
-<dl class="sure"><div><dt>10 gadi</dt><dd>garantija korpusam</dd></div><div><dt>20 gadi</dt><dd>ražojam Limbažos</dd></div></dl></div>
-</section>
-<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2><p class="lead">Izvēlies detaļu bildē un redzēsi, kas tā ir.</p>
+const formAt = page.match(/<section class="enquire[^>]*>/)[0];
+swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2><p class="lead">Izvēlies detaļu bildē un redzēsi, kas tā ir.</p>
 <div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}" points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
 <div id="cenas"><h2 data-later="Komplekta cena">Izvēlies komplektu</h2>
 <div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi, vienreizējs maksājums</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
-<p class="note" data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Cenas spēkā, ja līgumu noslēdz līdz 31. janvārim.</p>
-<p class="note">Komplekts der zemei, kas uzsūc ūdeni. Nezini, kurš der tavai mājai? <a href="tel:+37129620679">Zvani 29 620 679</a></p></div>
+<p class="note" data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Cenas spēkā, ja līgumu noslēdz līdz 31.&nbsp;janvārim.</p>
+<p class="note">Der zemei, kas uzsūc ūdeni. Atsevišķi jāpērk pieslēguma caurules, elektrības kabelis un 7–8&nbsp;m³&nbsp;oļu.</p>
+<dl class="sure" data-until><div><dt>100 €</dt><dd>maksājam par katru nokavētu piegādes nedēļu</dd></div><div><dt>10 gadi</dt><dd>garantija korpusam</dd></div></dl></div>
 </section>
-<section class="steps tone-panel" id="gaita">`);
-swap('Par kavējumu maksājam 100 € nedēļā.', '<span data-later="Līgumā norunātajā nedēļā.">Par kavējumu maksājam 100 € nedēļā.</span>');
+${formAt}`);
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
 swap('<a class="button" href="#enquire">Uzzināt cenu</a></div>\n<dialog', '<a class="button" href="#cenas">Skatīt cenas</a></div>\n<dialog');
 if (review) swap('</head>', '<meta name="robots" content="noindex">\n</head>');

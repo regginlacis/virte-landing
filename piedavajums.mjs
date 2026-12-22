@@ -12,8 +12,8 @@ const offer = {
   ends: "2027-01-31T23:59:59+02:00",
   now: { big: "2600 €", title: "Kanalizācijas komplekts mājai līdz 31.\u00a0janvārim", button: "Rezervēt komplektu", about: "Komplekts par 2026. gada cenu, līgums līdz 31.01.2027." },
   kits: [
-    { model: "BioVRT-3N", wide: "1,27 m", name: "Mazais komplekts", price: "2600 €", facts: [["Attīra dienā", "600 l"], ["Tilpums", "1,5 m³"]] },
-    { model: "BioVRT-5N", wide: "1,5 m", name: "Lielais komplekts", price: "3090 €", facts: [["Attīra dienā", "1000 l"], ["Tilpums", "2,1 m³"]] },
+    { model: "BioVRT-3N", wide: "1,27 m", name: "Mazais komplekts", price: "2600 €", facts: [["Attīra dienā", "600 l"]] },
+    { model: "BioVRT-5N", wide: "1,5 m", name: "Lielais komplekts", price: "3090 €", facts: [["Attīra dienā", "1000 l"]] },
   ],
   after: { big: "0 €", title: "Bezmaksas konsultācija: kura iekārta der tavai mājai", button: "Saņemt konsultāciju", about: "Uznirstošais logs: bezmaksas konsultācija" },
 };
@@ -32,7 +32,7 @@ const popup = `<dialog class="offer" aria-labelledby="offer-title">
 ${attributes}
 <input type="hidden" name="form-name" value="piedavajums"><input type="hidden" name="page"><input type="hidden" name="piedavajums" value="${offer.now.about}">
 <p hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
-<fieldset class="offer-kits"><legend>Cenas ar PVN un piegādi</legend>${offer.kits.map((k, n) => `<label><input type="radio" name="komplekts" value="${k.name}, ${k.model}, ${k.price}" id="o-kit-${n}"><span>${k.name.split(" ")[0]}<b>${k.price}</b></span></label>`).join("")}</fieldset>
+<fieldset class="offer-kits"><legend>Cenas ar PVN un piegādi</legend>${offer.kits.map((k, n) => `<label><input type="radio" name="komplekts" value="${k.name}, ${k.model}, ${k.price}" id="o-kit-${n}"><span>${k.name.split(" ")[0]}<b>${k.price}</b></span></label>`).join("")}<label><input type="radio" name="komplekts" value="Nezinu, lūdzu ieteikt" id="o-kit-nezinu"><span>Nezinu<b>Ieteiksim</b></span></label></fieldset>
 ${field("o-phone", "Tavs tālrunis", 'name="phone" type="tel" inputmode="tel" enterkeyhint="send" placeholder="+371" autocomplete="tel" pattern="[+0-9 \\(\\)\\-]{7,20}"', "Ieraksti tālruņa numuru.")}
 <button class="button" type="submit">${offer.now.button}</button>
 <p role="status"></p>
@@ -55,7 +55,7 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 // A landing page has no menu: only the logo stays at the top.
 // The first screen: what it is, what it costs, two buttons.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Attīrīšanas iekārta mājai bez pilsētas kanalizācijas.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Pilns attīrīšanas iekārtas komplekts mājai bez pilsētas kanalizācijas.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
 swap('<div class="words"><h1>', `<div class="words"><a class="rating" href="${google.link}">${stars(google.rating)}<span>${String(google.rating).replace(".", ",")} no 5 Google, ${google.count}</span></a><h1>`);
 const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head.replace(/,\s/, ",<br>").replace(/redz\s/, "redz<br>");
 swap(head, lines);
@@ -117,10 +117,14 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   kit.addEventListener("focusin", (e) => name(part(e)));
   if (matchMedia("(hover: none)").matches) name("0");
   const seen = { get: () => { try { return Number(localStorage.getItem("offer")); } catch { return 0; } }, set: () => { try { localStorage.setItem("offer", Date.now()); } catch {} } };
+  // "Nezinu" asks for advice, so the button says that we will call.
+  const go = q("[type=submit]"), usual = go.textContent, choice = () => { if (left > 0) go.textContent = q("#o-kit-nezinu").checked ? "Piezvaniet man" : usual; };
+  box.addEventListener("change", choice);
   let sent = false, opened = false;
   document.querySelectorAll("[data-offer]").forEach((b) => b.addEventListener("click", () => {
     const kit = box.querySelector("#o-kit-" + b.dataset.offer);
     if (kit) kit.checked = true;
+    choice();
     box.showModal();
   }));
   // After closing, a small button stays so the visitor can open the offer again. It steps aside

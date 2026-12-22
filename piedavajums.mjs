@@ -47,7 +47,10 @@ swap('<script src="assets/site.js" defer>', popup + '<script src="assets/site.js
 const logo = page.match(/assets\/img\/virte-logo-balts[^"]*\.svg/)[0];
 const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M9.500 3.500 15 9l-5.500 5.500" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>';
 const links = [["E-veikals", "https://veikals.virte.lv/collections/all"], ["Facebook", "https://www.facebook.com/virtetehnologies"], ["YouTube", "https://www.youtube.com/channel/UC7ebjeBWPFw4NR-KtK32ggA"]];
-page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"><p class="foot-made">Ražojam Limbažos jau 20 gadus.</p></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="privacy.html">Privātums</a></p></footer>`);
+// The form is one row: question, phone, button. E-mail and address stand in the footer.
+const contacts = page.match(/<p class="lead">Vai zvani pats:<\/p><address>[\s\S]*?<\/address>/)[0], map = contacts.match(/href="(https:\/\/www\.google[^"]*)"/)[1];
+page = page.replace(contacts, "");
+page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"><p class="foot-made">Ražojam Limbažos jau 20 gadus.</p></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="privacy.html">Privātums</a></p></footer>`);
 // A landing page has no menu: only the phone number stays at the top.
 swap('</header>', '<a class="head-shop" href="https://veikals.virte.lv/collections/all">E-veikals</a><a class="head-call" href="tel:+37129620679">29 620 679</a></header>');
 // The first screen: what it is, what it costs, two buttons.

@@ -1,13 +1,12 @@
 // Runs after the builder: the top photo changes every few seconds.
-// Add, remove or reorder photos here (1100 x 880, saved in photos/top).
+// Only photos about home sewage here. File in photos/top, title, which part of the photo to keep in view.
 import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
 const seconds = 3;
 const first = "Uzstādīta iekārta pagalmā";
 const photos = [
-  ["pagrabs-ieeja", "Pagrabs ar laukakmeņu apdari"],
-  ["pagrabs-plaukti", "Pagraba iekšpuse"],
-  ["pontons", "Pontonu laipa ezerā"],
-  ["pagrabs-iebuve", "Pagraba iebūve"],
+  ["iekarta-pirms", "Iekārta pirms uzstādīšanas", "50% 32%"],
+  ["iekspuse", "Iekārtas iekšpuse", "50% 40%"],
+  ["piegade", "Piegāde", "60% 45%"],
 ];
 const at = (f) => new URL(f, import.meta.url);
 let page = readFileSync(at("site/index.html"), "utf8");
@@ -15,7 +14,7 @@ const img = page.match(/<img class="hero-photo"[^>]*>/)?.[0];
 if (!img) throw new Error("Top photo not found");
 for (const [f] of photos) copyFileSync(at(`photos/top/${f}.webp`), at(`site/assets/img/top-${f}.webp`));
 const slides = [img.replace('class="hero-photo"', `class="is-on" data-title="${first}"`),
-  ...photos.map(([f, t]) => `<img data-src="assets/img/top-${f}.webp" alt="${t}" data-title="${t}" aria-hidden="true">`)];
+  ...photos.map(([f, t, place]) => `<img style="--at:${place}" data-src="assets/img/top-${f}.webp" alt="${t}" data-title="${t}" aria-hidden="true">`)];
 page = page.replace(img, () => `<div class="hero-photo slides">${slides.join("")}<p class="slide-title">${first}</p></div>`)
   .replace('<script src="assets/site.js" defer>', '<script src="assets/slides.js" defer></script>\n<script src="assets/site.js" defer>');
 writeFileSync(at("site/index.html"), page);

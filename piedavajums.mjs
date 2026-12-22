@@ -3,10 +3,8 @@
 import { readFileSync, writeFileSync, copyFileSync, rmSync } from "node:fs";
 const review = true; // true: a test link stays out of Google. Set to false for the real launch.
 const address = ""; // the live address, for example "https://piedavajums.virte.lv/". Adds the photo to the WhatsApp and Facebook preview.
-// All public reviews together, checked by hand on 22.12.2026: Google 4.3 of 5 from 3 reviews, Facebook 86 % recommend from 6 reviews (0.86 x 5 = 4.3), 1188.lv none.
-// (4.3 x 3 + 4.3 x 6) / 9 = 4.3. Look again before launch and now and then after it.
-const reviews = { rating: 4.3, count: "9 atsauksmes" };
-const stars = (n) => `<span class="stars" aria-hidden="true"><i></i><i style="width:${n * 20}%"></i></span>`;
+// A real review from VIRTE's Google page, word for word, a part of it. Checked on 22.12.2026. Ask VIRTE before the real launch.
+const said = { text: "Ļoti laba apkalpošana, visu laipni paskaidroja, pastāstīja! Iekārta strādā ļoti labi!", by: "Elīna", since: "BioVRT-3N pagalmā kopš 2021. gada" };
 const offer = {
   // Opens after the visitor has looked at the kit photo or the prices for this many seconds, at the latest after `latest`.
   wait: { kit: 2, prices: 4, latest: 15 },
@@ -33,7 +31,9 @@ const popup = `<dialog class="offer" aria-labelledby="offer-title">
 ${attributes}
 <input type="hidden" name="form-name" value="piedavajums"><input type="hidden" name="page"><input type="hidden" name="piedavajums" value="${offer.now.about}">
 <p hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
-<fieldset class="offer-kits"><legend>Cenas ar PVN un piegādi</legend>${offer.kits.map((k, n) => `<label><input type="radio" name="komplekts" value="${k.name}, ${k.model}, ${k.price}" id="o-kit-${n}"><span>${k.name.split(" ")[0]}<b>${k.price}</b></span></label>`).join("")}<label><input type="radio" name="komplekts" value="Nezinu, lūdzu ieteikt" id="o-kit-nezinu"><span>Nezinu<b>Ieteiksim</b></span></label></fieldset>
+<input type="hidden" name="komplekts" value="Nav izvēlēts">
+<p class="offer-ask">Atstāj numuru, un mēs piezvanīsim</p>
+${field("o-name", "Tavs vārds", 'name="name" autocomplete="given-name" enterkeyhint="next"', "Ieraksti savu vārdu.")}
 ${field("o-phone", "Tavs tālrunis", 'name="phone" type="tel" inputmode="tel" enterkeyhint="send" placeholder="+371" autocomplete="tel" pattern="[+0-9 \\(\\)\\-]{7,20}"', "Ieraksti tālruņa numuru.")}
 <button class="button" type="submit">${offer.now.button}</button>
 <p role="status"></p>
@@ -47,17 +47,15 @@ const swap = (from, to) => { if (!page.includes(from)) throw new Error(`Not foun
 swap('<script src="assets/site.js" defer>', popup + '<script src="assets/site.js" defer>');
 // Contacts are right above, so the footer has the logo, three links and the legal line.
 const logo = page.match(/assets\/img\/virte-logo-balts[^"]*\.svg/)[0];
-const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M9.500 3.500 15 9l-5.500 5.500" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>';
-const links = [["E-veikals", "https://veikals.virte.lv/collections/all"], ["Facebook", "https://www.facebook.com/virtetehnologies"], ["YouTube", "https://www.youtube.com/channel/UC7ebjeBWPFw4NR-KtK32ggA"]];
 // The form is one row: question, phone, button. E-mail and address stand in the footer.
 const contacts = page.match(/<p class="lead">Vai zvani pats:<\/p><address>[\s\S]*?<\/address>/)[0], map = contacts.match(/href="(https:\/\/www\.google[^"]*)"/)[1];
 page = page.replace(contacts, "");
-page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}${arrow}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="privacy.html">Privātums</a></p></footer>`);
+page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"></div><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="https://veikals.virte.lv/collections/all">E-veikals</a><a href="privacy.html">Privātums</a></p></footer>`);
 // A landing page has no menu: only the logo stays at the top.
 // The first screen: what it is, what it costs, two buttons.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
 swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Bioloģiskā attīrīšanas iekārta ar caurulēm un piegādi. Pagalmā redzi tikai vākus.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><button class="button" type="button" data-offer="">Rezervēt komplektu</button>${call}</div><p class="calm">Vispirms piezvanām un visu izrunājam.</p>`);
-swap('<div class="words"><h1>', `<div class="words"><p class="rating">${stars(reviews.rating)}<span>${String(reviews.rating).replace(".", ",")} no 5, ${reviews.count}</span></p><h1>`);
+swap('<div class="words"><h1>', '<div class="words"><h1>');
 const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head;
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
@@ -89,7 +87,8 @@ swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><figure><img src="assets/img/${n ? "tvertne-gaisaka" : "biovrt-izgriezta-tvertne"}.webp" width="600" height="762" loading="lazy" alt="Attīrīšanas iekārta ${k.model}"><figcaption><span>${k.wide}</span></figcaption></figure><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
 <div class="terms"><p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
 </section>
-<section class="made"><h2>20 gadus ražojam Limbažos</h2><img src="assets/img/tvertnu-rinda.webp" loading="lazy" alt="VIRTE ražotas melnas tvertnes ar CE marķējumu, rindā uz zāles"></section>
+<figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure>
+<section class="made"><h2>20 gadus ražojam Limbažos</h2><img src="assets/img/tvertnu-rinda.webp" alt="VIRTE ražotas melnas tvertnes ar CE marķējumu, rindā uz zāles"></section>
 <section class="answers"><h2>Īsas atbildes</h2><dl>${answers.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></section>
 ${formAt}`);
 const ask = page.match(/<section class="enquire[\s\S]*?<h2[^>]*>[^<]*<\/h2>/)[0];
@@ -116,7 +115,6 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
     q("[type=submit]").textContent = offer.after.button;
     q("[name=piedavajums]").value = offer.after.about;
     document.querySelectorAll("[data-later]").forEach((p) => { p.textContent = p.dataset.later; });
-    q(".offer-kits").disabled = true;
     document.querySelectorAll("[data-until]").forEach((p) => p.remove());
   } else {
     q(".offer-days").textContent = left === 1 ? "Šodien pēdējā diena" : "Vēl " + left + (left % 10 === 1 && left % 100 !== 11 ? " diena" : " dienas") + ", līdz 31. janvārim";
@@ -131,16 +129,27 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   kit.addEventListener("focusin", (e) => name(part(e)));
   if (matchMedia("(hover: none)").matches) name("0");
   const seen = { get: () => { try { return Number(localStorage.getItem("offer")); } catch { return 0; } }, set: () => { try { localStorage.setItem("offer", Date.now()); } catch {} } };
-  // "Nezinu" asks for advice, so the button says that we will call.
-  const go = q("[type=submit]"), usual = go.textContent, choice = () => { if (left > 0) go.textContent = q("#o-kit-nezinu").checked ? "Piezvaniet man" : usual; };
-  box.addEventListener("change", choice);
+  // A price card names its kit in the pop-up, so there is nothing to choose there.
+  const kits = offer.kits, title = q("h2"), big = q(".offer-big"), start = { title: title.innerHTML, big: big.innerHTML };
+  const pick = (n) => { const k = kits[n]; q("[name=komplekts]").value = k ? k.name + ", " + k.model + ", " + k.price : "Nav izvēlēts";
+    if (left <= 0) return; big.innerHTML = k ? k.price : start.big; title.innerHTML = k ? k.name + " par 2026.&nbsp;gada cenu" : start.title; };
   let sent = false, opened = false;
   document.querySelectorAll("[data-offer]").forEach((b) => b.addEventListener("click", () => {
-    const kit = box.querySelector("#o-kit-" + b.dataset.offer);
-    if (kit) kit.checked = true;
-    choice();
+    pick(b.dataset.offer);
     box.showModal();
   }));
+  document.querySelectorAll("form.enquiry").forEach((form) => {
+    const status = form.querySelector("[role=status]");
+    new MutationObserver(() => {
+      if (![form.dataset.preview, form.dataset.sent].includes(status.textContent) || form.classList.contains("is-done")) return;
+      const thanks = document.createElement("div"), h = document.createElement("h2"), p = document.createElement("p"), name = form.elements.name?.value?.trim();
+      thanks.className = "thanks"; thanks.tabIndex = -1;
+      h.textContent = name ? "Paldies, " + name + "!" : "Paldies!"; p.textContent = "Mēs piezvanīsim uz " + form.elements.phone.value + ".";
+      thanks.append(h, p); form.prepend(thanks); form.classList.add("is-done"); thanks.focus();
+      const no = form.querySelector(".offer-no"); if (no) no.textContent = "Aizvērt";
+      if (status.textContent === form.dataset.sent) status.hidden = true;
+    }).observe(status, { childList: true });
+  });
   // After closing, a small button stays so the visitor can open the offer again. It steps aside
   // where it would cover a form, the kit prices or the footer, and is gone once a number has been left.
   const tab = document.querySelector(".offer-tab"), clear = [".go", ".plan-row", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).filter(Boolean);
@@ -150,7 +159,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
     tab.classList.toggle("is-away", clear.some((f) => { const b = f.getBoundingClientRect(); return b.top < a.bottom + 4 && b.bottom > a.top - 4 && b.left < a.right && b.right > a.left; })); };
   const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(settle); } };
   const keep = () => { if (left_number) return; tab.hidden = false; settle(); };
-  tab.addEventListener("click", () => box.showModal());
+  tab.addEventListener("click", () => { pick(); box.showModal(); });
   addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon);
   addEventListener("lead", () => { left_number = true; tab.hidden = true; });
   box.addEventListener("close", () => { seen.set(); keep(); });

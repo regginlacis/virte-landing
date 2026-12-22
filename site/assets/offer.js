@@ -9,7 +9,6 @@
     q("[type=submit]").textContent = offer.after.button;
     q("[name=piedavajums]").value = offer.after.about;
     document.querySelectorAll("[data-later]").forEach((p) => { p.textContent = p.dataset.later; });
-    q(".offer-kits").disabled = true;
     document.querySelectorAll("[data-until]").forEach((p) => p.remove());
   } else {
     q(".offer-days").textContent = left === 1 ? "Šodien pēdējā diena" : "Vēl " + left + (left % 10 === 1 && left % 100 !== 11 ? " diena" : " dienas") + ", līdz 31. janvārim";
@@ -24,16 +23,27 @@
   kit.addEventListener("focusin", (e) => name(part(e)));
   if (matchMedia("(hover: none)").matches) name("0");
   const seen = { get: () => { try { return Number(localStorage.getItem("offer")); } catch { return 0; } }, set: () => { try { localStorage.setItem("offer", Date.now()); } catch {} } };
-  // "Nezinu" asks for advice, so the button says that we will call.
-  const go = q("[type=submit]"), usual = go.textContent, choice = () => { if (left > 0) go.textContent = q("#o-kit-nezinu").checked ? "Piezvaniet man" : usual; };
-  box.addEventListener("change", choice);
+  // A price card names its kit in the pop-up, so there is nothing to choose there.
+  const kits = offer.kits, title = q("h2"), big = q(".offer-big"), start = { title: title.innerHTML, big: big.innerHTML };
+  const pick = (n) => { const k = kits[n]; q("[name=komplekts]").value = k ? k.name + ", " + k.model + ", " + k.price : "Nav izvēlēts";
+    if (left <= 0) return; big.innerHTML = k ? k.price : start.big; title.innerHTML = k ? k.name + " par 2026.&nbsp;gada cenu" : start.title; };
   let sent = false, opened = false;
   document.querySelectorAll("[data-offer]").forEach((b) => b.addEventListener("click", () => {
-    const kit = box.querySelector("#o-kit-" + b.dataset.offer);
-    if (kit) kit.checked = true;
-    choice();
+    pick(b.dataset.offer);
     box.showModal();
   }));
+  document.querySelectorAll("form.enquiry").forEach((form) => {
+    const status = form.querySelector("[role=status]");
+    new MutationObserver(() => {
+      if (![form.dataset.preview, form.dataset.sent].includes(status.textContent) || form.classList.contains("is-done")) return;
+      const thanks = document.createElement("div"), h = document.createElement("h2"), p = document.createElement("p"), name = form.elements.name?.value?.trim();
+      thanks.className = "thanks"; thanks.tabIndex = -1;
+      h.textContent = name ? "Paldies, " + name + "!" : "Paldies!"; p.textContent = "Mēs piezvanīsim uz " + form.elements.phone.value + ".";
+      thanks.append(h, p); form.prepend(thanks); form.classList.add("is-done"); thanks.focus();
+      const no = form.querySelector(".offer-no"); if (no) no.textContent = "Aizvērt";
+      if (status.textContent === form.dataset.sent) status.hidden = true;
+    }).observe(status, { childList: true });
+  });
   // After closing, a small button stays so the visitor can open the offer again. It steps aside
   // where it would cover a form, the kit prices or the footer, and is gone once a number has been left.
   const tab = document.querySelector(".offer-tab"), clear = [".go", ".plan-row", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).filter(Boolean);
@@ -43,7 +53,7 @@
     tab.classList.toggle("is-away", clear.some((f) => { const b = f.getBoundingClientRect(); return b.top < a.bottom + 4 && b.bottom > a.top - 4 && b.left < a.right && b.right > a.left; })); };
   const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(settle); } };
   const keep = () => { if (left_number) return; tab.hidden = false; settle(); };
-  tab.addEventListener("click", () => box.showModal());
+  tab.addEventListener("click", () => { pick(); box.showModal(); });
   addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon);
   addEventListener("lead", () => { left_number = true; tab.hidden = true; });
   box.addEventListener("close", () => { seen.set(); keep(); });

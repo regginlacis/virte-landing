@@ -36,7 +36,7 @@ ${header}
 <svg class="mark" viewBox="0 0 28 32.8" aria-hidden="true"><path fill="#fff" d="${vPath}"/></svg>
 <h1>Paldies!</h1>
 <p class="prize" hidden><b></b><span>2026.&nbsp;gada cena ir tava, ja&nbsp;līgumu noslēdzam līdz 31.&nbsp;janvārim.</span></p>
-<p class="call">Pieteikums ir saņemts. ${calls("")}</p>
+<p class="heard">Pieteikums ir saņemts. ${calls("")}</p>
 <p class="own">Numurs nepareizs? <a href="tel:+37129620679">Zvani 29&nbsp;620&nbsp;679</a></p>
 <p class="test"></p>
 </div></main>
@@ -52,7 +52,7 @@ ${header}
   const intime = Date.now() <= new Date("${ends}");
   one("h1").textContent = (intime ? "Tu paspēji" : "Paldies") + (name ? ", " + name : "") + "!";
   if (intime) { one(".prize b").textContent = d.kit ? d.kit.name + " par " + d.kit.price.replace(" ", "\\u00a0") : "Komplekts par 2026.\\u00a0gada cenu"; if (!d.kit) one(".prize span").innerHTML = "Tā ir tava, ja&nbsp;līgumu noslēdzam līdz 31.&nbsp;janvārim."; one(".prize").hidden = false; }
-  if (d.phone) one(".call").textContent = ${JSON.stringify("Pieteikums ir saņemts. " + calls("*"))}.replace("*", " uz " + d.phone.replaceAll(" ", "\\u00a0"));
+  if (d.phone) one(".heard").textContent = ${JSON.stringify("Pieteikums ir saņemts. " + calls("*"))}.replace("*", " uz " + d.phone.replaceAll(" ", "\\u00a0"));
   if (d.test) one(".test").textContent = "Šis ir priekšskatījums, tāpēc numurs nekur netika nosūtīts.";
 })();</script>
 <script src="assets/udens.js?v=${Date.now().toString(36)}"></script>

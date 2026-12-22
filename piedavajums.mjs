@@ -69,30 +69,16 @@ const parts = [
   ["Ģeotekstils", 46, 87, "630,708 846,682 1034,850 1030,870 900,942 566,942 478,810"],
   ["Ventilācija", 6.8, 68, "56,406 136,406 154,852 102,860 72,440"],
 ];
-const shots = [["piegade", "Piegāde bez maksas", 1100, 880], ["iekspuse", "Iekārtas iekšpuse", 900, 1200]].map(([f, t, w, h]) => `<figure class="shot"><img src="assets/img/top-${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${t}"><figcaption>${t}</figcaption></figure>`).join("");
-copyFileSync(at("photos/tvertnu-rinda.webp"), at("site/assets/img/tvertnu-rinda.webp"));
-// Facts from the VIRTE shop pages, read on 22.12.2026. 60 W x 24 h x 365 / 12 = 44 kWh a month.
-const answers = [
-  ["Kāpēc iekārta viena pati ir lētāka?", "Viena pati tā maksā 1840 € vai 2220 €. Komplektā ir arī nosēdaka, 40 m cauruļu, enkurojums, ventilācija un piegāde."],
-  ["Vai būs smaka?", "Attīrītais ūdens nesmird. To var izmantot kā tehnisko ūdeni."],
-  ["Cik tā tērē elektrību?", "Ap 44 kWh mēnesī, ja 60 W kompresors strādā visu laiku."],
-  ["Vai jāpērk baktērijas?", "Nē. Tās divu nedēļu laikā ieviešas pašas."],
-  ["Vai iekārta ir pārbaudīta?", "Jā, pēc standarta EN 12566-3. Tai ir CE marķējums."],
-];
-const steps = ["Tu atstāj numuru", "Piezvanām un izvēlamies komplektu", "Atvedam visu līdz tavai mājai"];
 const formAt = page.match(/<section class="enquire[^>]*>/)[0];
-swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
-<div class="mosaic"><div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>${shots}</div>
-<div id="cenas"><h2 data-later="Komplekta cena">Izvēlies komplektu</h2>
-<div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><figure><img src="assets/img/${n ? "tvertne-gaisaka" : "biovrt-izgriezta-tvertne"}.webp" width="600" height="762" loading="lazy" alt="Attīrīšanas iekārta ${k.model}"><figcaption><span>${k.wide}</span></figcaption></figure><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
-<div class="terms"><p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
-</section>
-<figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure>
-<section class="made"><h2>20 gadus ražojam Limbažos</h2><img src="assets/img/tvertnu-rinda.webp" alt="VIRTE ražotas melnas tvertnes ar CE marķējumu, rindā uz zāles"></section>
-
+// Short on purpose: yard, the two kits below ground with prices, everything that comes, one client, the form.
+swap(formAt, `<section class="ground" id="cenas"><img class="soil" src="assets/img/zeme.webp" width="1600" height="1000" alt=""><div class="pits">
+<p class="two">2 m</p><div class="say"><p class="below">zem zemes</p><h2 data-later="Komplekta cena">Izvēlies komplektu</h2></div>
+${offer.kits.map((k, n) => `<article class="pit" data-until><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" alt="Attīrīšanas iekārta ${k.model}, ${k.wide} plata"><h3>${k.name}</h3><p class="price"><b>${k.price}</b></p><p class="does">Attīra ${k.facts[0][1]} dienā</p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt</button></article>`).join("")}
+<p class="fine" data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></section>
+<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
+<div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
+<figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure></section>
 ${formAt}`);
-const ask = page.match(/<section class="enquire[\s\S]*?<h2[^>]*>[^<]*<\/h2>/)[0];
-swap(ask, `${ask}<ol class="next">${steps.map((t) => `<li>${t}</li>`).join("")}</ol>`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
 swap('<a class="button" href="#enquire">Uzzināt cenu</a></div>\n<dialog', '<a class="button" href="#cenas">Rezervēt</a></div>\n<dialog');
@@ -152,7 +138,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   });
   // After closing, a small button stays so the visitor can open the offer again. It steps aside
   // where it would cover a form, the kit prices or the footer, and is gone once a number has been left.
-  const tab = document.querySelector(".offer-tab"), clear = [".go", ".plan-row", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).filter(Boolean);
+  const tab = document.querySelector(".offer-tab"), clear = [".go", ".pits", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).filter(Boolean);
   let left_number = false, waiting = false;
   if (left <= 0) tab.textContent = "Bezmaksas konsultācija";
   const settle = () => { waiting = false; if (tab.hidden) return; const a = tab.getBoundingClientRect();
@@ -169,12 +155,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   const bar = document.querySelector(".phone-bar"), shown = new Set();
   const watch = new IntersectionObserver((list) => { list.forEach((x) => shown[x.isIntersecting ? "add" : "delete"](x.target)); bar.classList.toggle("is-away", shown.size > 0); soon(); }, { rootMargin: "0px 0px -80px" });
   [".go", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).forEach((f) => watch.observe(f));
-  // Once the prices are on the screen the bar books the kit in view instead of pointing to the prices.
-  const cta = bar.querySelector("a:last-child"), plans = [...document.querySelectorAll(".plan")];
-  const middle = (p) => { const r = p.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
-  let book = false;
-  if (plans.length) new IntersectionObserver(([e]) => { book = e.isIntersecting || e.boundingClientRect.top < 0; }, { rootMargin: "0px 0px -35%" }).observe(document.querySelector(".plan-row"));
-  cta.addEventListener("click", (e) => { e.preventDefault(); if (!book) return document.querySelector(".go [data-offer]").click(); plans.sort((a, b) => middle(a) - middle(b))[0].querySelector("[data-offer]").click(); });
+  bar.querySelector("a:last-child").addEventListener("click", (e) => { e.preventDefault(); document.querySelector(".go [data-offer]").click(); });
   // The previews (this computer and the github.io link) show it on every load. Real visitors get it once in three days.
   const force = location.protocol === "file:" || ["8752", "8753"].includes(location.port) || location.hostname.endsWith(".github.io") || new URLSearchParams(location.search).has("piedavajums");
   if (!force && Date.now() - seen.get() < 3 * 864e5) return;
@@ -184,7 +165,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   addEventListener("lead", () => { sent = true; seen.set(); });
   const open = () => { if (sent || box.open || opened) return; if (busy()) return setTimeout(open, 5000); box.showModal(); };
   // First the page, then the question: time counts only while the kit or the prices are on the screen.
-  const looked = { kit: 0, prices: 0, latest: 0 }, places = { kit: document.querySelector(".kit-photo"), prices: document.querySelector(".plan-row") };
+  const looked = { kit: 0, prices: 0, latest: 0 }, places = { kit: document.querySelector(".kit-photo"), prices: document.querySelector(".pits") };
   const inView = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > Math.min(r.height, innerHeight) * .5; };
   // Never in the middle of scrolling: it waits until the page has stood still for a moment.
   let moved = 0;

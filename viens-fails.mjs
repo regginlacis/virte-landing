@@ -7,7 +7,7 @@ const data = (f) => `data:${types[f.split(".").pop()]};base64,${readFileSync(at(
 const css = read("assets/style.css").replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(${data("assets/" + f)})`);
 const privacy = read("privacy.html").match(/<section class="legal">([\s\S]*?)<\/section>/)[1];
 let page = read("index.html"), scripts = "";
-page = page.replace(/<link rel="preload"[^>]*>\n?/g, "").replace(/<meta property="og:image[^>]*>\n?/g, "")
+page = page.replace('<html ', '<html data-single="1" ').replace(/<link rel="apple-touch-icon"[^>]*>/, "").replace(/<link rel="preload"[^>]*>\n?/g, "").replace(/<meta property="og:image[^>]*>\n?/g, "")
   .replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}
 .privacy{width:min(560px,calc(100% - 32px));padding:24px;border:0;border-radius:4px;color:#14262e;background:#fff}.privacy::backdrop{background:rgb(6 36 48/.7)}.privacy button{margin-top:16px}</style>`)
   .replace(/<script src="(assets\/[\w-]+\.js)[^"]*" defer><\/script>\n?/g, (_, f) => { scripts += `<script>${read(f).replace(/<\/script/g, "<\\/script")}</script>\n`; return ""; })

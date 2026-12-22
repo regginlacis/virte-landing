@@ -77,7 +77,7 @@ ${offer.kits.map((k, n) => `<article class="pit" data-until><img src="assets/img
 <p class="fine" data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></section>
 <section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
-<figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure></section>
+<figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" loading="lazy" alt=""></figure></section>
 ${formAt}`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
@@ -88,8 +88,12 @@ if (address) swap('</head>', `<meta property="og:image" content="${address}asset
 // The pop-up is the only form: every button opens it, so the page does not ask for the number twice.
 page = page.replace(/<section class="enquire[\s\S]*?<\/section>\s*/, "");
 page = page.replaceAll('href="#enquire"', 'href="#cenas"');
-writeFileSync(at("site/index.html"), page);
-for (const f of ["privacy", "404"]) writeFileSync(at(`site/${f}.html`), readFileSync(at(`site/${f}.html`), "utf8").replaceAll("#enquire", "#cenas"));
+// The tab icon is the V from VIRTE's own logo. The png is for iPhones.
+for (const f of ["virte-v.svg", "virte-v.png"]) copyFileSync(at(`photos/${f}`), at(`site/assets/${f}`));
+rmSync(at("site/assets/favicon.svg"), { force: true });
+const icon = (html) => html.replace('<link rel="icon" href="assets/favicon.svg">', '<link rel="icon" href="assets/virte-v.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/virte-v.png">');
+writeFileSync(at("site/index.html"), icon(page));
+for (const f of ["privacy", "404"]) writeFileSync(at(`site/${f}.html`), icon(readFileSync(at(`site/${f}.html`), "utf8")).replaceAll("#enquire", "#cenas"));
 // The builder adds a second font for small text. It goes out: one family is enough.
 const sheet = readFileSync(at("site/assets/style.css"), "utf8").replace(/@font-face \{ font-family: "Sofia Sans";[^}]*\}\n?/g, "").replaceAll('"Sofia Sans"', '"Hanken Grotesk"');
 writeFileSync(at("site/assets/style.css"), sheet);
@@ -132,6 +136,13 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
     const status = form.querySelector("[role=status]");
     new MutationObserver(() => {
       if (![form.dataset.preview, form.dataset.sent].includes(status.textContent) || form.classList.contains("is-done")) return;
+      // A sent form goes to its own page, so ads can count it there. The name and number stay in this tab, never in the address.
+      if (!document.documentElement.dataset.single) {
+        const v = (n) => form.elements[n]?.value?.trim() || "", kit = kits.find((k) => v("komplekts").includes(k.model));
+        try { sessionStorage.setItem("paldies", JSON.stringify({ name: v("name"), phone: v("phone"), kit: left > 0 && kit ? kit.name + ", " + kit.price : "", test: status.textContent === form.dataset.preview ? status.textContent : "" })); } catch {}
+        seen.set(); box.close(); form.reset(); status.textContent = "";
+        return location.assign("paldies.html");
+      }
       const thanks = document.createElement("div"), h = document.createElement("h2"), p = document.createElement("p"), name = form.elements.name?.value?.trim();
       thanks.className = "thanks"; thanks.tabIndex = -1;
       h.textContent = name ? "Paldies, " + name + "!" : "Paldies!"; p.textContent = "Mēs piezvanīsim uz " + form.elements.phone.value + ".";

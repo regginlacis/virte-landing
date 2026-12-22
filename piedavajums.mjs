@@ -89,7 +89,7 @@ swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 </section>
 <figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure>
 <section class="made"><h2>20 gadus ražojam Limbažos</h2><img src="assets/img/tvertnu-rinda.webp" alt="VIRTE ražotas melnas tvertnes ar CE marķējumu, rindā uz zāles"></section>
-<section class="answers"><h2>Īsas atbildes</h2><dl>${answers.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></section>
+
 ${formAt}`);
 const ask = page.match(/<section class="enquire[\s\S]*?<h2[^>]*>[^<]*<\/h2>/)[0];
 swap(ask, `${ask}<ol class="next">${steps.map((t) => `<li>${t}</li>`).join("")}</ol>`);

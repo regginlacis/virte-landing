@@ -9,9 +9,9 @@ const reviews = { rating: 4.3, count: "9 atsauksmes" };
 const stars = (n) => `<span class="stars" aria-hidden="true"><i></i><i style="width:${n * 20}%"></i></span>`;
 const offer = {
   // Opens after the visitor has looked at the kit photo or the prices for this many seconds, at the latest after `latest`.
-  wait: { kit: 3, prices: 6, latest: 40 },
+  wait: { kit: 2, prices: 4, latest: 15 },
   ends: "2027-01-31T23:59:59+02:00",
-  now: { big: "2600 €", title: "Kanalizācijas komplekts mājai līdz 31.\u00a0janvārim", button: "Rezervēt komplektu", about: "Komplekts par 2026. gada cenu, līgums līdz 31.01.2027." },
+  now: { big: "2600 €", title: "Kanalizācijas komplekts par 2026.\u00a0gada cenu", button: "Rezervēt komplektu", about: "Komplekts par 2026. gada cenu, līgums līdz 31.01.2027." },
   kits: [
     { model: "BioVRT-3N", wide: "1,27 m", name: "Mazais komplekts", price: "2600 €", facts: [["Attīra dienā", "600 l"]] },
     { model: "BioVRT-5N", wide: "1,5 m", name: "Lielais komplekts", price: "3090 €", facts: [["Attīra dienā", "1000 l"]] },
@@ -27,9 +27,9 @@ const attributes = page.match(/<form class="enquiry"[^>]*>/)[0].replace("enquiry
 const field = (id, label, more, error) => `<div><label for="${id}">${label}</label><input id="${id}" required aria-describedby="${id}-error" ${more}><p class="error" id="${id}-error" hidden>${error}</p></div>`;
 const popup = `<dialog class="offer" aria-labelledby="offer-title">
 <button class="offer-x" type="button" data-close aria-label="Aizvērt">×</button>
-<div class="offer-top"><div><p class="offer-big"><small>no </small>${offer.now.big}</p><h2 id="offer-title">${offer.now.title}</h2></div>
+<div class="offer-top"><div><p class="offer-big"><small>no </small>${offer.now.big}</p><h2 id="offer-title">${offer.now.title}</h2><p class="offer-days" hidden></p></div>
 <img src="assets/img/biovrt-izgriezta-tvertne.webp" alt="Bioloģiskā attīrīšanas iekārta BioVRT" width="600" height="762"></div>
-<div class="offer-body"><p class="offer-days" hidden></p>
+<div class="offer-body">
 ${attributes}
 <input type="hidden" name="form-name" value="piedavajums"><input type="hidden" name="page"><input type="hidden" name="piedavajums" value="${offer.now.about}">
 <p hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -72,15 +72,13 @@ const parts = [
   ["Ventilācija", 6.8, 68, "56,406 136,406 154,852 102,860 72,440"],
 ];
 const shots = [["piegade", "Piegāde bez maksas", 1100, 880], ["iekspuse", "Iekārtas iekšpuse", 900, 1200]].map(([f, t, w, h]) => `<figure class="shot"><img src="assets/img/top-${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${t}"><figcaption>${t}</figcaption></figure>`).join("");
-// A still from VIRTE's own YouTube video 8WerdZBTkwQ. Ask VIRTE before the real launch.
-copyFileSync(at("photos/cehs.jpg"), at("site/assets/img/cehs.jpg"));
+copyFileSync(at("photos/tvertnu-rinda.webp"), at("site/assets/img/tvertnu-rinda.webp"));
 // Facts from the VIRTE shop pages, read on 22.12.2026. 60 W x 24 h x 365 / 12 = 44 kWh a month.
 const answers = [
   ["Kāpēc iekārta viena pati ir lētāka?", "Viena pati tā maksā 1840 € vai 2220 €. Komplektā ir arī nosēdaka, 40 m cauruļu, enkurojums, ventilācija un piegāde."],
-  ["Vai būs smaka?", "Iekārta attīra līdz 95 % notekūdeņu, un attīrītais ūdens nesmird."],
+  ["Vai būs smaka?", "Attīrītais ūdens nesmird. To var izmantot kā tehnisko ūdeni."],
   ["Cik tā tērē elektrību?", "Ap 44 kWh mēnesī, ja 60 W kompresors strādā visu laiku."],
-  ["Kas man jādara pašam?", "Baktērijas nav jāpērk, tās divās nedēļās ieviešas pašas. Reizi gadā vajag apkopi."],
-  ["Vai rakšana ir cenā?", "Nē. Pa tālruni pateiksim, kas jāsagatavo."],
+  ["Vai jāpērk baktērijas?", "Nē. Tās divu nedēļu laikā ieviešas pašas."],
   ["Vai iekārta ir pārbaudīta?", "Jā, pēc standarta EN 12566-3. Tai ir CE marķējums."],
 ];
 const steps = ["Tu atstāj numuru", "Piezvanām un izvēlamies komplektu", "Atvedam visu līdz tavai mājai"];
@@ -91,7 +89,7 @@ swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><figure><img src="assets/img/${n ? "tvertne-gaisaka" : "biovrt-izgriezta-tvertne"}.webp" width="600" height="762" loading="lazy" alt="Attīrīšanas iekārta ${k.model}"><figcaption><span>${k.wide}</span></figcaption></figure><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
 <div class="terms"><p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
 </section>
-<section class="made"><h2>Taisām paši savā ražotnē</h2><img src="assets/img/cehs.jpg" width="840" height="630" loading="lazy" alt="VIRTE darbinieks ražotnē veido iekārtas korpusu"></section>
+<section class="made"><h2>20 gadus ražojam Limbažos</h2><img src="assets/img/tvertnu-rinda.webp" loading="lazy" alt="VIRTE ražotas melnas tvertnes ar CE marķējumu, rindā uz zāles"></section>
 <section class="answers"><h2>Īsas atbildes</h2><dl>${answers.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></section>
 ${formAt}`);
 const ask = page.match(/<section class="enquire[\s\S]*?<h2[^>]*>[^<]*<\/h2>/)[0];
@@ -121,8 +119,8 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
     q(".offer-kits").disabled = true;
     document.querySelectorAll("[data-until]").forEach((p) => p.remove());
   } else {
-    q(".offer-days").textContent = left === 1 ? "Šodien pēdējā diena" : left <= 10 ? "Atlikušas " + left + " dienas" : "";
-    q(".offer-days").hidden = left > 10;
+    q(".offer-days").textContent = left === 1 ? "Šodien pēdējā diena" : "Vēl " + left + (left % 10 === 1 && left % 100 !== 11 ? " diena" : " dienas") + ", līdz 31. janvārim";
+    q(".offer-days").hidden = false;
   }
   // The kit photo names a part when the mouse is over it. On a phone a tap does the same.
   const kit = document.querySelector(".kit-photo"), name = (n) => kit.querySelectorAll("[data-part]").forEach((p) => p.classList.toggle("is-on", p.dataset.part === n));

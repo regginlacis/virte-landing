@@ -5,6 +5,7 @@ let page = readFileSync(at("site/index.html"), "utf8");
 const img = page.match(/<img class="hero-photo"[^>]*>/)?.[0], kit = '<section class="kit" id="komplekts">';
 if (!img || !page.includes(kit)) throw new Error("Top photo or kit not found");
 copyFileSync(at("photos/zeme.webp"), at("site/assets/img/zeme.webp"));
+copyFileSync(at("photos/udens.webp"), at("site/assets/img/udens.webp"));
 // The tank a little lighter, for dark backgrounds. Done in the picture, because a css filter makes scrolling heavy.
 copyFileSync(at("photos/tvertne-gaisaka.webp"), at("site/assets/img/tvertne-gaisaka.webp"));
 page = page.replace(img, () => `<div class="yard">${img.replace("hero-photo", "")}</div>`);

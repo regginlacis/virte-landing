@@ -1,8 +1,8 @@
 // Runs after the builder: adds the offer pop-up, the shop link and Open Sans.
 // Change the offer here. After `ends` the page switches to `after` by itself.
 import { readFileSync, writeFileSync, copyFileSync, rmSync } from "node:fs";
-const review = true; // true: a test link stays out of Google. Set to false for the real launch.
-const address = ""; // the live address, for example "https://piedavajums.virte.lv/". Adds the photo to the WhatsApp and Facebook preview.
+import { live, adrese as address } from "./kodi.mjs";
+const review = !live; // Google stays out until kodi.txt has the live address.
 // A real review from VIRTE's Google page, word for word, a part of it. Checked on 22.12.2026. Ask VIRTE before the real launch.
 const said = { text: "Ļoti laba apkalpošana, visu laipni paskaidroja, pastāstīja! Iekārta strādā ļoti labi!", by: "Elīna", since: "BioVRT-3N pagalmā kopš 2021. gada" };
 const offer = {
@@ -25,7 +25,7 @@ const attributes = page.match(/<form class="enquiry"[^>]*>/)[0].replace("enquiry
 const field = (id, label, more, error) => `<div><label for="${id}">${label}</label><input id="${id}" required aria-describedby="${id}-error" ${more}><p class="error" id="${id}-error" hidden>${error}</p></div>`;
 const popup = `<dialog class="offer" aria-labelledby="offer-title">
 <button class="offer-x" type="button" data-close aria-label="Aizvērt">×</button>
-<div class="offer-top"><div><p class="offer-big"><small>no </small>${offer.now.big}</p><h2 id="offer-title">${offer.now.title}</h2><p class="offer-days" hidden></p></div>
+<div class="offer-top"><div><p class="offer-big"><small>no </small>${offer.now.big}</p><h2 id="offer-title" tabindex="-1" autofocus>${offer.now.title}</h2><p class="offer-days" hidden></p></div>
 <img src="assets/img/biovrt-izgriezta-tvertne.webp" alt="Bioloģiskā attīrīšanas iekārta BioVRT" width="600" height="762"></div>
 <div class="offer-body">
 ${attributes}
@@ -78,21 +78,21 @@ ${offer.kits.map((k, n) => `<article class="pit" data-until><img src="assets/img
 <section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
 <ul class="kit-list" aria-hidden="true">${parts.map(([name], n) => `<li data-part="${n}"${n ? "" : ' class="is-on"'}>${name}</li>`).join("")}</ul></section>
-<section class="voice" aria-label="Klienta atsauksme"><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" loading="lazy" alt=""></figure></section>
+<section class="voice" aria-label="Klienta atsauksme"><img class="deep" src="assets/img/udens.webp" width="1600" height="800" loading="lazy" alt=""><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" loading="lazy" alt=""></figure></section>
 ${formAt}`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
 swap('<a class="button" href="#enquire">Uzzināt cenu</a></div>\n<dialog', '<a class="button" href="#cenas">Rezervēt</a></div>\n<dialog');
 if (review) swap('</head>', '<meta name="robots" content="noindex">\n</head>');
 copyFileSync(at("photos/kopsavilkums.jpg"), at("site/assets/img/kopsavilkums.jpg"));
-if (address) swap('</head>', `<meta property="og:image" content="${address}assets/img/kopsavilkums.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${address}">\n</head>`);
+if (address) swap('</head>', `<link rel="canonical" href="${address}"><meta property="og:image" content="${address}assets/img/kopsavilkums.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${address}">\n</head>`);
 // The pop-up is the only form: every button opens it, so the page does not ask for the number twice.
 page = page.replace(/<section class="enquire[\s\S]*?<\/section>\s*/, "");
 page = page.replaceAll('href="#enquire"', 'href="#cenas"');
 // The tab icon is the V from VIRTE's own logo. The png is for iPhones.
 for (const f of ["virte-v.svg", "virte-v.png"]) copyFileSync(at(`photos/${f}`), at(`site/assets/${f}`));
 rmSync(at("site/assets/favicon.svg"), { force: true });
-const icon = (html) => html.replace('<link rel="icon" href="assets/favicon.svg">', '<link rel="icon" href="assets/virte-v.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/virte-v.png">');
+const icon = (html) => html.replace('<link rel="icon" href="assets/favicon.svg">', '<link rel="icon" href="assets/virte-v.png" type="image/png" sizes="512x512"><link rel="icon" href="assets/virte-v.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="assets/virte-v.png">');
 writeFileSync(at("site/index.html"), icon(page));
 for (const f of ["privacy", "404"]) writeFileSync(at(`site/${f}.html`), icon(readFileSync(at(`site/${f}.html`), "utf8")).replaceAll("#enquire", "#cenas"));
 // The builder adds a second font for small text. It goes out: one family is enough.
@@ -140,7 +140,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
       // A sent form goes to its own page, so ads can count it there. The name and number stay in this tab, never in the address.
       if (!document.documentElement.dataset.single) {
         const v = (n) => form.elements[n]?.value?.trim() || "", kit = kits.find((k) => v("komplekts").includes(k.model));
-        try { sessionStorage.setItem("paldies", JSON.stringify({ name: v("name"), phone: v("phone"), kit: left > 0 && kit ? kit.name + ", " + kit.price : "", test: status.textContent === form.dataset.preview ? status.textContent : "" })); } catch {}
+        try { sessionStorage.setItem("paldies", JSON.stringify({ name: v("name"), phone: v("phone"), kit: kit ? { name: kit.name, model: kit.model, price: kit.price } : null, test: status.textContent === form.dataset.preview })); } catch {}
         seen.set(); box.close(); form.reset(); status.textContent = "";
         return location.assign("paldies.html");
       }

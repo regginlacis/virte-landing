@@ -1,0 +1,26 @@
+# VIRTE lapas kodi. Tas ir vienīgais fails, kurā rakstīt kodus.
+# Ieraksti kodu aiz vienādības zīmes, saglabā un palaid: sh build.sh
+# Tukšs nozīmē: vēl nav. Ja kods izskatās nepareizs, būvēšana apstājas un pasaka, kurš.
+
+# Kur aiziet pieteikums. Google tabulas adrese (kā to dabūt, rakstīts failā google-tabula.txt)
+# vai Web3Forms atslēga. Kamēr tukšs, lapa ir priekšskatījums un neko nesūta.
+forma =
+
+# Lapas īstā adrese, piemēram https://piedavajums.virte.lv/
+# Kad tā ir ierakstīta, Google drīkst lapu rādīt. Kamēr tukšs, nedrīkst.
+adrese =
+
+# Cik ātri VIRTE atzvana, piemēram: vienas darba dienas laikā
+atzvana =
+
+# Meta (Facebook, Instagram) pikseļa numurs, piemēram 123456789012345
+meta =
+
+# Google Analytics, piemēram G-AB12CD34EF
+google =
+
+# Google Ads konversija, piemēram AW-123456789/AbCdEfGh
+ads =
+
+# Google Tag Manager, piemēram GTM-AB12CD3
+gtm =

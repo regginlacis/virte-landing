@@ -85,7 +85,11 @@ swap('<a class="button" href="#enquire">Uzzināt cenu</a></div>\n<dialog', '<a c
 if (review) swap('</head>', '<meta name="robots" content="noindex">\n</head>');
 copyFileSync(at("photos/kopsavilkums.jpg"), at("site/assets/img/kopsavilkums.jpg"));
 if (address) swap('</head>', `<meta property="og:image" content="${address}assets/img/kopsavilkums.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${address}">\n</head>`);
+// The pop-up is the only form: every button opens it, so the page does not ask for the number twice.
+page = page.replace(/<section class="enquire[\s\S]*?<\/section>\s*/, "");
+page = page.replaceAll('href="#enquire"', 'href="#cenas"');
 writeFileSync(at("site/index.html"), page);
+for (const f of ["privacy", "404"]) writeFileSync(at(`site/${f}.html`), readFileSync(at(`site/${f}.html`), "utf8").replaceAll("#enquire", "#cenas"));
 // The builder adds a second font for small text. It goes out: one family is enough.
 const sheet = readFileSync(at("site/assets/style.css"), "utf8").replace(/@font-face \{ font-family: "Sofia Sans";[^}]*\}\n?/g, "").replaceAll('"Sofia Sans"', '"Hanken Grotesk"');
 writeFileSync(at("site/assets/style.css"), sheet);
@@ -138,7 +142,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   });
   // After closing, a small button stays so the visitor can open the offer again. It steps aside
   // where it would cover a form, the kit prices or the footer, and is gone once a number has been left.
-  const tab = document.querySelector(".offer-tab"), clear = [".go", ".pits", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).filter(Boolean);
+  const tab = document.querySelector(".offer-tab"), clear = [".go", ".pits", ".site-footer"].map((s) => document.querySelector(s)).filter(Boolean);
   let left_number = false, waiting = false;
   if (left <= 0) tab.textContent = "Bezmaksas konsultācija";
   const settle = () => { waiting = false; if (tab.hidden) return; const a = tab.getBoundingClientRect();
@@ -154,7 +158,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   // The bottom bar rests while a form is already on the screen.
   const bar = document.querySelector(".phone-bar"), shown = new Set();
   const watch = new IntersectionObserver((list) => { list.forEach((x) => shown[x.isIntersecting ? "add" : "delete"](x.target)); bar.classList.toggle("is-away", shown.size > 0); soon(); }, { rootMargin: "0px 0px -80px" });
-  [".go", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).forEach((f) => watch.observe(f));
+  [".go", ".site-footer"].map((s) => document.querySelector(s)).forEach((f) => watch.observe(f));
   bar.querySelector("a:last-child").addEventListener("click", (e) => { e.preventDefault(); document.querySelector(".go [data-offer]").click(); });
   // The previews (this computer and the github.io link) show it on every load. Real visitors get it once in three days.
   const force = location.protocol === "file:" || ["8752", "8753"].includes(location.port) || location.hostname.endsWith(".github.io") || new URLSearchParams(location.search).has("piedavajums");

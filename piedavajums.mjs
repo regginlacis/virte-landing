@@ -53,8 +53,10 @@ page = page.replace(contacts, "");
 page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"></div><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="https://veikals.virte.lv/collections/all">E-veikals</a><a href="privacy.html">Privātums</a></p></footer>`);
 // A landing page has no menu: only the logo stays at the top.
 // The first screen: what it is, what it costs, two buttons.
+// 95 % and no smell: virte.lv, biological units. "Nostādina": virte.lv calls its septic tank a "nostādinātājs". VIRTE confirms before the real launch.
+// Guarantee 10 and 2 years, EN 12566-3, CE: the seals on both kits' own pictures in veikals.virte.lv, checked on 22.12.2026.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Bioloģiskā attīrīšanas iekārta ar caurulēm un piegādi. Pagalmā redzi tikai vākus.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><button class="button" type="button" data-offer="">Rezervēt komplektu</button>${call}</div><p class="calm">Vispirms piezvanām un visu izrunājam.</p>`);
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Bioloģiskā iekārta ūdeni attīra līdz&nbsp;95&nbsp;%, un tas nesmird. Septiķis to tikai nostādina.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><button class="button" type="button" data-offer="">Rezervēt komplektu</button>${call}</div><p class="calm">Vispirms piezvanām un visu izrunājam.</p>`);
 swap('<div class="words"><h1>', '<div class="words"><h1>');
 const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head;
 // A landing page: first screen, the kit with prices, the form. Nothing else.
@@ -71,10 +73,11 @@ const parts = [
 ];
 const formAt = page.match(/<section class="enquire[^>]*>/)[0];
 // Short on purpose: yard, the two kits below ground with prices, everything that comes, one client, the form.
-swap(formAt, `<section class="ground" id="cenas"><picture><source media="(max-width:500px)" srcset="assets/img/zeme-tel.webp"><img class="soil" src="assets/img/zeme.webp" width="1600" height="1000" fetchpriority="low" alt=""></picture><div class="pits">
+swap(formAt, `<section class="ground" id="cenas"><picture><source media="(max-width:500px)" srcset="assets/img/zeme-tel.webp"><img class="soil" src="assets/img/zeme.webp" width="1200" height="750" fetchpriority="low" alt=""></picture><div class="pits">
 <p class="two">2 m</p><div class="say"><p class="below">zem zemes</p><h2 data-later="Komplekta cena">Izvēlies komplektu</h2></div>
 ${offer.kits.map((k, n) => `<article class="pit" data-until><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" alt="Attīrīšanas iekārta ${k.model}"><p class="wide">${k.wide}</p><h3>${k.name}</h3><p class="price"><b>${k.price}</b></p><p class="does">Attīra ${k.facts[0][1]} dienā</p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt</button></article>`).join("")}
-<p class="promise" data-until><b>Ja kavējam piegādi, atmaksājam 100&nbsp;€ par katru kavēto nedēļu.</b> Piegādes nedēļa ir ierakstīta līgumā.</p>
+<div class="promises"><p class="promise" data-until><b>Ja kavējam piegādi, atmaksājam 100&nbsp;€ par katru kavēto nedēļu.</b> Piegādes nedēļa ir ierakstīta līgumā.</p>
+<p class="promise"><b>Korpusam 10&nbsp;gadu garantija.</b> Tehnoloģijai 2&nbsp;gadi. CE&nbsp;marķējums, EN&nbsp;12566-3.</p></div>
 <p class="fine" data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></section>
 <section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><picture><source media="(max-width:500px)" srcset="assets/img/komplekts-tel.webp"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"></picture><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>

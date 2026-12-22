@@ -3,8 +3,9 @@
 import { readFileSync, writeFileSync, copyFileSync, rmSync } from "node:fs";
 const review = true; // true: a test link stays out of Google. Set to false for the real launch.
 const address = ""; // the live address, for example "https://piedavajums.virte.lv/". Adds the photo to the WhatsApp and Facebook preview.
-// Google rating, checked by hand on 22.12.2026. Look again before launch and now and then after it.
-const google = { rating: 4.3, count: "3 atsauksmes", link: "https://www.google.com/maps?cid=695552981506481189" };
+// All public reviews together, checked by hand on 22.12.2026: Google 4.3 of 5 from 3 reviews, Facebook 86 % recommend from 6 reviews (0.86 x 5 = 4.3), 1188.lv none.
+// (4.3 x 3 + 4.3 x 6) / 9 = 4.3. Look again before launch and now and then after it.
+const reviews = { rating: 4.3, count: "9 atsauksmes" };
 const stars = (n) => `<span class="stars" aria-hidden="true"><i></i><i style="width:${n * 20}%"></i></span>`;
 const offer = {
   // Opens after the visitor has looked at the kit photo or the prices for this many seconds, at the latest after `latest`.
@@ -56,7 +57,7 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 // The first screen: what it is, what it costs, two buttons.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
 swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Pilns attīrīšanas iekārtas komplekts mājai bez pilsētas kanalizācijas.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
-swap('<div class="words"><h1>', `<div class="words"><a class="rating" href="${google.link}">${stars(google.rating)}<span>${String(google.rating).replace(".", ",")} no 5 Google, ${google.count}</span></a><h1>`);
+swap('<div class="words"><h1>', `<div class="words"><p class="rating">${stars(reviews.rating)}<span>${String(reviews.rating).replace(".", ",")} no 5, ${reviews.count}</span></p><h1>`);
 const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head.replace(/,\s/, ",<br>").replace(/redz\s/, "redz<br>");
 swap(head, lines);
 // A landing page: first screen, the kit with prices, the form. Nothing else.

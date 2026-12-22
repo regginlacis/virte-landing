@@ -4,10 +4,10 @@ const at = (f) => new URL(f, import.meta.url);
 let page = readFileSync(at("site/index.html"), "utf8");
 const img = page.match(/<img class="hero-photo"[^>]*>/)?.[0], kit = '<section class="kit" id="komplekts">';
 if (!img || !page.includes(kit)) throw new Error("Top photo or kit not found");
-copyFileSync(at("photos/zeme.webp"), at("site/assets/img/zeme.webp"));
+for (const f of ["zeme.webp", "zeme-tel.webp", "iekarta-pagalma-tel.webp", "komplekts-tel.webp", "cehs.webp"]) copyFileSync(at("photos/" + f), at("site/assets/img/" + f));
 copyFileSync(at("photos/udens.webp"), at("site/assets/img/udens.webp"));
 // The tank a little lighter, for dark backgrounds. Done in the picture, because a css filter makes scrolling heavy.
 copyFileSync(at("photos/tvertne-gaisaka.webp"), at("site/assets/img/tvertne-gaisaka.webp"));
-page = page.replace(img, () => `<div class="yard">${img.replace("hero-photo", "")}</div>`);
+page = page.replace(img, () => `<div class="yard"><picture><source media="(max-width:500px)" srcset="assets/img/iekarta-pagalma-tel.webp">${img.replace("hero-photo", "")}</picture></div>`);
 writeFileSync(at("site/index.html"), page);
 console.log("yard and underground added");

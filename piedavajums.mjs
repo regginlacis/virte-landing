@@ -11,14 +11,14 @@ const offer = {
   ends: "2027-01-31T23:59:59+02:00",
   now: { big: "2600 €", title: "Kanalizācijas komplekts mājai līdz 31.\u00a0janvārim", button: "Rezervēt komplektu", about: "Komplekts par 2026. gada cenu, līgums līdz 31.01.2027." },
   kits: [
-    { model: "BioVRT-3N", name: "Mazais komplekts", price: "2600 €", facts: [["Attīra dienā", "600 l"], ["Tilpums", "1,5 m³"]] },
-    { model: "BioVRT-5N", name: "Lielais komplekts", price: "3090 €", facts: [["Attīra dienā", "1000 l"], ["Tilpums", "2,1 m³"]] },
+    { model: "BioVRT-3N", wide: "1,27 m", name: "Mazais komplekts", price: "2600 €", facts: [["Attīra dienā", "600 l"], ["Tilpums", "1,5 m³"]] },
+    { model: "BioVRT-5N", wide: "1,5 m", name: "Lielais komplekts", price: "3090 €", facts: [["Attīra dienā", "1000 l"], ["Tilpums", "2,1 m³"]] },
   ],
   after: { big: "0 €", title: "Bezmaksas konsultācija: kura iekārta der tavai mājai", button: "Saņemt konsultāciju", about: "Uznirstošais logs: bezmaksas konsultācija" },
 };
 const here = new URL("./", import.meta.url), at = (f) => new URL(f, here);
 for (const s of ["latin", "latin-ext"]) copyFileSync(at(`photos/open-sans-${s}.woff2`), at(`site/assets/fonts/open-sans-${s}.woff2`));
-copyFileSync(at("photos/biovrt-izgriezts.webp"), at("site/assets/img/biovrt-izgriezts.webp"));
+copyFileSync(at("photos/biovrt-izgriezta-tvertne.webp"), at("site/assets/img/biovrt-izgriezta-tvertne.webp"));
 for (const f of ["komplekts"]) copyFileSync(at(`photos/${f}.webp`), at(`site/assets/img/${f}.webp`));
 let page = readFileSync(at("site/index.html"), "utf8");
 const attributes = page.match(/<form class="enquiry"[^>]*>/)[0].replace("enquiry-lv", "piedavajums");
@@ -26,7 +26,7 @@ const field = (id, label, more, error) => `<div><label for="${id}">${label}</lab
 const popup = `<dialog class="offer" aria-labelledby="offer-title">
 <button class="offer-x" type="button" data-close aria-label="Aizvērt">×</button>
 <div class="offer-top"><div><p class="offer-big"><small>no </small>${offer.now.big}</p><h2 id="offer-title">${offer.now.title}</h2></div>
-<img src="assets/img/biovrt-izgriezts.webp" alt="Bioloģiskā attīrīšanas iekārta BioVRT griezumā" width="420" height="640"></div>
+<img src="assets/img/biovrt-izgriezta-tvertne.webp" alt="Bioloģiskā attīrīšanas iekārta BioVRT" width="600" height="762"></div>
 <div class="offer-body"><p class="offer-days" hidden></p>
 ${attributes}
 <input type="hidden" name="form-name" value="piedavajums"><input type="hidden" name="page"><input type="hidden" name="piedavajums" value="${offer.now.about}">
@@ -47,7 +47,7 @@ swap('<script src="assets/site.js" defer>', popup + '<script src="assets/site.js
 const logo = page.match(/assets\/img\/virte-logo-balts[^"]*\.svg/)[0];
 const arrow = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M9.500 3.500 15 9l-5.500 5.500" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>';
 const links = [["E-veikals", "https://veikals.virte.lv/collections/all"], ["Facebook", "https://www.facebook.com/virtetehnologies"], ["YouTube", "https://www.youtube.com/channel/UC7ebjeBWPFw4NR-KtK32ggA"]];
-page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"><p class="foot-made">Ražojam Limbažos jau 20 gadus.</p></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}${arrow}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="privacy.html">Privātums</a></p></footer>`);
+page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"><p class="foot-made">Ražojam Limbažos jau 20 gadus.</p></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="privacy.html">Privātums</a></p></footer>`);
 // A landing page has no menu: only the phone number stays at the top.
 swap('</header>', '<a class="head-shop" href="https://veikals.virte.lv/collections/all">E-veikals</a><a class="head-call" href="tel:+37129620679">29 620 679</a></header>');
 // The first screen: what it is, what it costs, two buttons.
@@ -57,7 +57,7 @@ swap('<div class="words"><h1>', `<div class="words"><a class="rating" href="${go
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
 const parts = [
-  ["Iekārta", 84, 44, "1222,112 1616,124 1612,220 1584,222 1508,640 1580,662 1300,688 1125,572 1180,566 1215,204 1203,196"],
+  ["Iekārta", 84, 44, "1222,119 1230,115 1280,111 1380,112 1480,115 1555,120 1605,126 1617,131 1610,135 1600,136 1589,211 1613,217 1611,221 1585,222 1532,480 1507,632 1580,660 1580,665 1305,689 1290,684 1125,577 1124,572 1177,564 1182,520 1192,460 1202,380 1211,330 1211,308 1225,205 1225,201 1203,198 1203,195 1226,192 1236,126 1225,123"],
   ["Kompresors", 68.7, 53, "1100,450 1144,440 1150,376 1176,368 1196,380 1192,545 1100,540"],
   ["Enkurojums", 61.5, 57, "798,490 950,472 1134,546 1134,572 940,594 798,512"],
   ["Nosēdaka", 24, 37, "298,214 492,214 504,664 330,690 316,440"],
@@ -70,7 +70,7 @@ const formAt = page.match(/<section class="enquire[^>]*>/)[0];
 swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
 <div id="cenas"><h2 data-later="Komplekta cena">Izvēlies komplektu</h2>
-<div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><img src="assets/img/biovrt-izgriezts.webp" width="420" height="640" loading="lazy" alt="Iekārta ${k.model} griezumā"><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
+<div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><figure><img src="assets/img/biovrt-izgriezta-tvertne.webp" width="600" height="762" loading="lazy" alt="Attīrīšanas iekārta ${k.model}"><figcaption><span>${k.wide}</span></figcaption></figure><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
 <div class="terms"><dl data-until><div><dt>līdz 31. janvārim</dt><dd>spēkā šīs cenas</dd></div><div><dt>100 € nedēļā</dt><dd>tev, ja piegāde kavējas</dd></div><div><dt>10 gadi</dt><dd>garantija korpusam</dd></div></dl>
 <p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
 </section>
@@ -137,6 +137,12 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   const bar = document.querySelector(".phone-bar"), shown = new Set();
   const watch = new IntersectionObserver((list) => { list.forEach((x) => shown[x.isIntersecting ? "add" : "delete"](x.target)); bar.classList.toggle("is-away", shown.size > 0); soon(); }, { rootMargin: "0px 0px -80px" });
   [".go", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).forEach((f) => watch.observe(f));
+  // Once the prices are on the screen the bar books the kit in view instead of pointing to the prices.
+  const cta = bar.querySelector("a:last-child"), look = cta.textContent, plans = [...document.querySelectorAll(".plan")];
+  const middle = (p) => { const r = p.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+  let book = false;
+  if (plans.length) new IntersectionObserver(([e]) => { book = e.isIntersecting || e.boundingClientRect.top < 0; cta.textContent = book ? "Rezervēt" : look; }, { rootMargin: "0px 0px -35%" }).observe(document.querySelector(".plan-row"));
+  cta.addEventListener("click", (e) => { if (!book) return; e.preventDefault(); plans.sort((a, b) => middle(a) - middle(b))[0].querySelector("[data-offer]").click(); });
   // The preview on this computer shows it on every load. Real visitors get it once in three days.
   const force = location.protocol === "file:" || location.port === "8752" || new URLSearchParams(location.search).has("piedavajums");
   if (!force && Date.now() - seen.get() < 3 * 864e5) return;

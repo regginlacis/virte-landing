@@ -77,7 +77,8 @@ ${offer.kits.map((k, n) => `<article class="pit" data-until><img src="assets/img
 <p class="fine" data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></section>
 <section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
-<figure class="said"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" loading="lazy" alt=""></figure></section>
+<ul class="kit-list" aria-hidden="true">${parts.map(([name], n) => `<li data-part="${n}"${n ? "" : ' class="is-on"'}>${name}</li>`).join("")}</ul></section>
+<section class="voice" aria-label="Klienta atsauksme"><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" loading="lazy" alt=""></figure></section>
 ${formAt}`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
@@ -115,7 +116,7 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
     q(".offer-days").hidden = false;
   }
   // The kit photo names a part when the mouse is over it. On a phone a tap does the same.
-  const kit = document.querySelector(".kit-photo"), name = (n) => kit.querySelectorAll("[data-part]").forEach((p) => p.classList.toggle("is-on", p.dataset.part === n));
+  const kit = document.querySelector("section.kit"), name = (n) => kit.querySelectorAll("[data-part]").forEach((p) => p.classList.toggle("is-on", p.dataset.part === n));
   const part = (e) => e.target.closest("[data-part]")?.dataset.part;
   kit.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") name(part(e)); });
   kit.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") name(); });

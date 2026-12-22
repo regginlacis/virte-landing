@@ -7,7 +7,8 @@ const address = ""; // the live address, for example "https://piedavajums.virte.
 const google = { rating: 4.3, count: "3 atsauksmes", link: "https://www.google.com/maps?cid=695552981506481189" };
 const stars = (n) => `<span class="stars" aria-hidden="true"><i></i><i style="width:${n * 20}%"></i></span>`;
 const offer = {
-  seconds: 3,
+  // Opens after the visitor has looked at the kit photo or the prices for this many seconds, at the latest after `latest`.
+  wait: { kit: 3, prices: 6, latest: 40 },
   ends: "2027-01-31T23:59:59+02:00",
   now: { big: "2600 €", title: "Kanalizācijas komplekts mājai līdz 31.\u00a0janvārim", button: "Rezervēt komplektu", about: "Komplekts par 2026. gada cenu, līgums līdz 31.01.2027." },
   kits: [
@@ -155,7 +156,15 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   document.addEventListener("click", (e) => { if (e.target.closest("[data-offer]")) opened = true; });
   addEventListener("lead", () => { sent = true; seen.set(); });
   const open = () => { if (sent || box.open || opened) return; if (busy()) return setTimeout(open, 5000); box.showModal(); };
-  setTimeout(open, offer.seconds * 1000);
+  // First the page, then the question: time counts only while the kit or the prices are on the screen.
+  const looked = { kit: 0, prices: 0, latest: 0 }, places = { kit: document.querySelector(".kit-photo"), prices: document.querySelector(".plan-row") };
+  const inView = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > Math.min(r.height, innerHeight) * .5; };
+  const clock = setInterval(() => {
+    if (document.hidden || box.open) return;
+    looked.latest += .25;
+    for (const k in places) if (inView(places[k])) looked[k] += .25;
+    if (Object.keys(looked).some((k) => looked[k] >= offer.wait[k])) { clearInterval(clock); open(); }
+  }, 250);
 })();
 `);
 console.log("offer added");

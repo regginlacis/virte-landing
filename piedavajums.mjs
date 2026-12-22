@@ -56,10 +56,9 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 // A landing page has no menu: only the logo stays at the top.
 // The first screen: what it is, what it costs, two buttons.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Pilns attīrīšanas iekārtas komplekts mājai bez pilsētas kanalizācijas.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Bioloģiskā attīrīšanas iekārta ar caurulēm un piegādi. Pagalmā redzi tikai vākus.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><button class="button" type="button" data-offer="">Rezervēt komplektu</button>${call}</div><p class="calm">Vispirms piezvanām un visu izrunājam.</p>`);
 swap('<div class="words"><h1>', `<div class="words"><p class="rating">${stars(reviews.rating)}<span>${String(reviews.rating).replace(".", ",")} no 5, ${reviews.count}</span></p><h1>`);
-const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head.replace(/,\s/, ",<br>").replace(/redz\s/, "redz<br>");
-swap(head, lines);
+const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head;
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
 const parts = [
@@ -73,6 +72,18 @@ const parts = [
   ["Ventilācija", 6.8, 68, "56,406 136,406 154,852 102,860 72,440"],
 ];
 const shots = [["piegade", "Piegāde bez maksas", 1100, 880], ["iekspuse", "Iekārtas iekšpuse", 900, 1200]].map(([f, t, w, h]) => `<figure class="shot"><img src="assets/img/top-${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${t}"><figcaption>${t}</figcaption></figure>`).join("");
+// A still from VIRTE's own YouTube video 8WerdZBTkwQ. Ask VIRTE before the real launch.
+copyFileSync(at("photos/cehs.jpg"), at("site/assets/img/cehs.jpg"));
+// Facts from the VIRTE shop pages, read on 22.12.2026. 60 W x 24 h x 365 / 12 = 44 kWh a month.
+const answers = [
+  ["Kāpēc iekārta viena pati ir lētāka?", "Viena pati tā maksā 1840 € vai 2220 €. Komplektā ir arī nosēdaka, 40 m cauruļu, enkurojums, ventilācija un piegāde."],
+  ["Vai būs smaka?", "Iekārta attīra līdz 95 % notekūdeņu, un attīrītais ūdens nesmird."],
+  ["Cik tā tērē elektrību?", "Ap 44 kWh mēnesī, ja 60 W kompresors strādā visu laiku."],
+  ["Kas man jādara pašam?", "Baktērijas nav jāpērk, tās divās nedēļās ieviešas pašas. Reizi gadā vajag apkopi."],
+  ["Vai rakšana ir cenā?", "Nē. Pa tālruni pateiksim, kas jāsagatavo."],
+  ["Vai iekārta ir pārbaudīta?", "Jā, pēc standarta EN 12566-3. Tai ir CE marķējums."],
+];
+const steps = ["Tu atstāj numuru", "Piezvanām un izvēlamies komplektu", "Atvedam visu līdz tavai mājai"];
 const formAt = page.match(/<section class="enquire[^>]*>/)[0];
 swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="mosaic"><div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>${shots}</div>
@@ -80,10 +91,14 @@ swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><figure><img src="assets/img/${n ? "tvertne-gaisaka" : "biovrt-izgriezta-tvertne"}.webp" width="600" height="762" loading="lazy" alt="Attīrīšanas iekārta ${k.model}"><figcaption><span>${k.wide}</span></figcaption></figure><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
 <div class="terms"><p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
 </section>
+<section class="made"><h2>Taisām paši savā ražotnē</h2><img src="assets/img/cehs.jpg" width="840" height="630" loading="lazy" alt="VIRTE darbinieks ražotnē veido iekārtas korpusu"></section>
+<section class="answers"><h2>Īsas atbildes</h2><dl>${answers.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></section>
 ${formAt}`);
+const ask = page.match(/<section class="enquire[\s\S]*?<h2[^>]*>[^<]*<\/h2>/)[0];
+swap(ask, `${ask}<ol class="next">${steps.map((t) => `<li>${t}</li>`).join("")}</ol>`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
-swap('<a class="button" href="#enquire">Uzzināt cenu</a></div>\n<dialog', '<a class="button" href="#cenas">Skatīt cenas</a></div>\n<dialog');
+swap('<a class="button" href="#enquire">Uzzināt cenu</a></div>\n<dialog', '<a class="button" href="#cenas">Rezervēt</a></div>\n<dialog');
 if (review) swap('</head>', '<meta name="robots" content="noindex">\n</head>');
 copyFileSync(at("photos/kopsavilkums.jpg"), at("site/assets/img/kopsavilkums.jpg"));
 if (address) swap('</head>', `<meta property="og:image" content="${address}assets/img/kopsavilkums.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${address}">\n</head>`);
@@ -148,13 +163,13 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
   const watch = new IntersectionObserver((list) => { list.forEach((x) => shown[x.isIntersecting ? "add" : "delete"](x.target)); bar.classList.toggle("is-away", shown.size > 0); soon(); }, { rootMargin: "0px 0px -80px" });
   [".go", ".enquire .enquiry", ".site-footer"].map((s) => document.querySelector(s)).forEach((f) => watch.observe(f));
   // Once the prices are on the screen the bar books the kit in view instead of pointing to the prices.
-  const cta = bar.querySelector("a:last-child"), look = cta.textContent, plans = [...document.querySelectorAll(".plan")];
+  const cta = bar.querySelector("a:last-child"), plans = [...document.querySelectorAll(".plan")];
   const middle = (p) => { const r = p.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
   let book = false;
-  if (plans.length) new IntersectionObserver(([e]) => { book = e.isIntersecting || e.boundingClientRect.top < 0; cta.textContent = book ? "Rezervēt" : look; }, { rootMargin: "0px 0px -35%" }).observe(document.querySelector(".plan-row"));
-  cta.addEventListener("click", (e) => { if (!book) return; e.preventDefault(); plans.sort((a, b) => middle(a) - middle(b))[0].querySelector("[data-offer]").click(); });
+  if (plans.length) new IntersectionObserver(([e]) => { book = e.isIntersecting || e.boundingClientRect.top < 0; }, { rootMargin: "0px 0px -35%" }).observe(document.querySelector(".plan-row"));
+  cta.addEventListener("click", (e) => { e.preventDefault(); if (!book) return document.querySelector(".go [data-offer]").click(); plans.sort((a, b) => middle(a) - middle(b))[0].querySelector("[data-offer]").click(); });
   // The previews (this computer and the github.io link) show it on every load. Real visitors get it once in three days.
-  const force = location.protocol === "file:" || location.port === "8752" || location.hostname.endsWith(".github.io") || new URLSearchParams(location.search).has("piedavajums");
+  const force = location.protocol === "file:" || ["8752", "8753"].includes(location.port) || location.hostname.endsWith(".github.io") || new URLSearchParams(location.search).has("piedavajums");
   if (!force && Date.now() - seen.get() < 3 * 864e5) return;
   // Never interrupts somebody who is already writing or has the menu open.
   const busy = () => document.body.classList.contains("menu-open") || document.activeElement?.closest("form");

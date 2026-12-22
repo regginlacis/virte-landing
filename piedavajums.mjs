@@ -52,7 +52,7 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 swap('</header>', '<a class="head-shop" href="https://veikals.virte.lv/">E-veikals</a><a class="head-call" href="tel:+37129620679">29 620 679</a></header>');
 // The first screen: what it is, what it costs, two buttons.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt 29 620 679</a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31.&nbsp;janvārim.</p>', `<p class="lead">Attīrīšanas iekārta mājai, kurai nav pilsētas kanalizācijas. Atvedam ar visām detaļām.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Attīrīšanas iekārta mājai, kurai nav pilsētas kanalizācijas. Atvedam ar visām detaļām.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
 swap('<div class="words"><h1>', `<div class="words"><a class="rating" href="${google.link}">${stars(google.rating)}<span>${String(google.rating).replace(".", ",")} no 5 Google, ${google.count}</span></a><h1>`);
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.

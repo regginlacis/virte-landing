@@ -1,13 +1,12 @@
-// Runs after the builder: the first screen shows the yard with only the lids, and under it the same unit in the ground.
-// The delivery and inside photos stand under the kit.
+// Runs after the builder. The first screen is the yard, where only the lids show; right under it the page goes below ground, where the tank is.
 import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
-const photos = [["piegade", "Piegāde", 1100, 880], ["iekspuse", "Iekārtas iekšpuse", 900, 1200]];
 const at = (f) => new URL(f, import.meta.url);
 let page = readFileSync(at("site/index.html"), "utf8");
-const img = page.match(/<img class="hero-photo"[^>]*>/)?.[0], prices = '<div id="cenas">';
-if (!img || !page.includes(prices)) throw new Error("Top photo or prices not found");
-for (const [f] of photos) copyFileSync(at(`photos/top/${f}.webp`), at(`site/assets/img/top-${f}.webp`));
-page = page.replace(img, () => `<div class="hero-photo scene">${img.replace(' class="hero-photo"', "")}<div class="ground"><img src="assets/img/biovrt-izgriezta-tvertne.webp" width="600" height="762" alt="Tā pati iekārta zem zemes"><p>Zem zemes</p></div></div>`)
-  .replace(prices, () => `<div class="proof">${photos.map(([f, t, w, h]) => `<figure><img src="assets/img/top-${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${t}"><figcaption>${t}</figcaption></figure>`).join("")}</div>\n${prices}`);
+const img = page.match(/<img class="hero-photo"[^>]*>/)?.[0], kit = '<section class="kit" id="komplekts">';
+if (!img || !page.includes(kit)) throw new Error("Top photo or kit not found");
+copyFileSync(at("photos/zeme.webp"), at("site/assets/img/zeme.webp"));
+const facts = [["20 gadi", "ražojam Limbažos"], ["10 gadi", "garantija korpusam"], ["100 € nedēļā", "tev, ja piegāde kavējas"]];
+page = page.replace(img, () => `<div class="yard">${img.replace("hero-photo", "")}</div>`)
+  .replace(kit, () => `<section class="under"><img class="soil" src="assets/img/zeme.webp" width="1600" height="1000" alt=""><h2>Pārējais ir zem zemes</h2><img class="tank" src="assets/img/biovrt-izgriezta-tvertne.webp" width="600" height="762" alt="VIRTE attīrīšanas iekārta, kas pagalmā atrodas zem zemes"><dl>${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></section>\n${kit}`);
 writeFileSync(at("site/index.html"), page);
-console.log("first screen and photos added");
+console.log("yard and underground added");

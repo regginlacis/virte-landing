@@ -17,9 +17,9 @@ const offer = {
   after: { big: "0 €", title: "Bezmaksas konsultācija: kura iekārta der tavai mājai", button: "Saņemt konsultāciju", about: "Uznirstošais logs: bezmaksas konsultācija" },
 };
 const here = new URL("./", import.meta.url), at = (f) => new URL(f, here);
-for (const s of ["latin", "latin-ext"]) copyFileSync(at(`photos/open-sans-${s}.woff2`), at(`site/assets/fonts/open-sans-${s}.woff2`));
 copyFileSync(at("photos/biovrt-izgriezta-tvertne.webp"), at("site/assets/img/biovrt-izgriezta-tvertne.webp"));
-for (const f of ["komplekts"]) copyFileSync(at(`photos/${f}.webp`), at(`site/assets/img/${f}.webp`));
+copyFileSync(at("photos/komplekts.webp"), at("site/assets/img/komplekts.webp"));
+for (const f of ["piegade", "iekspuse"]) copyFileSync(at(`photos/top/${f}.webp`), at(`site/assets/img/top-${f}.webp`));
 let page = readFileSync(at("site/index.html"), "utf8");
 const attributes = page.match(/<form class="enquiry"[^>]*>/)[0].replace("enquiry-lv", "piedavajums");
 const field = (id, label, more, error) => `<div><label for="${id}">${label}</label><input id="${id}" required aria-describedby="${id}-error" ${more}><p class="error" id="${id}-error" hidden>${error}</p></div>`;
@@ -50,12 +50,14 @@ const links = [["E-veikals", "https://veikals.virte.lv/collections/all"], ["Face
 // The form is one row: question, phone, button. E-mail and address stand in the footer.
 const contacts = page.match(/<p class="lead">Vai zvani pats:<\/p><address>[\s\S]*?<\/address>/)[0], map = contacts.match(/href="(https:\/\/www\.google[^"]*)"/)[1];
 page = page.replace(contacts, "");
-page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"><p class="foot-made">Ražojam Limbažos jau 20 gadus.</p></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}${arrow}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="privacy.html">Privātums</a></p></footer>`);
+page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><div class="foot-logo"><img src="${logo}" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy"></div><nav class="foot-links" aria-label="Saites">${links.map(([n, u]) => `<a href="${u}">${n}${arrow}</a>`).join("")}</nav><p class="foot-legal"><span>SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685</span><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="privacy.html">Privātums</a></p></footer>`);
 // A landing page has no menu: only the logo stays at the top.
 // The first screen: what it is, what it costs, two buttons.
-const call = '<a class="button plain" href="tel:+37129620679">Zvanīt 29 620 679</a>';
+const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
 swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Attīrīšanas iekārta mājai bez pilsētas kanalizācijas.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><a class="button" href="#cenas">Skatīt cenas</a>${call}</div>`);
 swap('<div class="words"><h1>', `<div class="words"><a class="rating" href="${google.link}">${stars(google.rating)}<span>${String(google.rating).replace(".", ",")} no 5 Google, ${google.count}</span></a><h1>`);
+const head = page.match(/<h1>.*?<\/h1>/)[0], lines = head.replace(/,\s/, ",<br>").replace(/redz\s/, "redz<br>");
+swap(head, lines);
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
 const parts = [
@@ -68,13 +70,13 @@ const parts = [
   ["Ģeotekstils", 46, 87, "630,708 846,682 1034,850 1030,870 900,942 566,942 478,810"],
   ["Ventilācija", 6.8, 68, "56,406 136,406 154,852 102,860 72,440"],
 ];
+const shots = [["piegade", "Piegāde bez maksas", 1100, 880], ["iekspuse", "Iekārtas iekšpuse", 900, 1200]].map(([f, t, w, h]) => `<figure class="shot"><img src="assets/img/top-${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${t}"><figcaption>${t}</figcaption></figure>`).join("");
 const formAt = page.match(/<section class="enquire[^>]*>/)[0];
 swap(formAt, `<section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
-<div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
+<div class="mosaic"><div class="kit-photo"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>${shots}</div>
 <div id="cenas"><h2 data-later="Komplekta cena">Izvēlies komplektu</h2>
 <div class="plan-row" data-until>${offer.kits.map((k, n) => `<article class="plan"><figure><img src="assets/img/biovrt-izgriezta-tvertne.webp" width="600" height="762" loading="lazy" alt="Attīrīšanas iekārta ${k.model}"><figcaption><span>${k.wide}</span></figcaption></figure><h3>${k.name}</h3><p class="model">${k.model}</p><p class="price"><b>${k.price}</b><span>ar PVN un piegādi</span></p><button class="button" type="button" data-offer="${n}" aria-label="Rezervēt komplektu ${k.model}">Rezervēt komplektu</button><dl>${k.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></article>`).join("")}</div>
-<div class="terms"><dl data-until><div><dt>līdz 31. janvārim</dt><dd>spēkā šīs cenas</dd></div><div><dt>100 € nedēļā</dt><dd>tev, ja piegāde kavējas</dd></div><div><dt>10 gadi</dt><dd>garantija korpusam</dd></div></dl>
-<p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
+<div class="terms"><p data-later="Komplekta cenu pateiksim zvanā. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></div>
 </section>
 ${formAt}`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
@@ -84,8 +86,8 @@ if (review) swap('</head>', '<meta name="robots" content="noindex">\n</head>');
 copyFileSync(at("photos/kopsavilkums.jpg"), at("site/assets/img/kopsavilkums.jpg"));
 if (address) swap('</head>', `<meta property="og:image" content="${address}assets/img/kopsavilkums.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${address}">\n</head>`);
 writeFileSync(at("site/index.html"), page);
-// The builder adds a third font. It goes out: Sofia Sans Extra Condensed and Open Sans are enough.
-const sheet = readFileSync(at("site/assets/style.css"), "utf8").replace(/@font-face \{ font-family: "Sofia Sans";[^}]*\}\n?/g, "").replaceAll('"Sofia Sans"', '"Open Sans"');
+// The builder adds a second font for small text. It goes out: one family is enough.
+const sheet = readFileSync(at("site/assets/style.css"), "utf8").replace(/@font-face \{ font-family: "Sofia Sans";[^}]*\}\n?/g, "").replaceAll('"Sofia Sans"', '"Hanken Grotesk"');
 writeFileSync(at("site/assets/style.css"), sheet);
 for (const s of ["latin", "latin-ext"]) rmSync(at(`site/assets/fonts/sofia-sans-${s}.woff2`), { force: true });
 writeFileSync(at("site/assets/offer.js"), `(() => {

@@ -1,5 +1,5 @@
 #!/bin/sh
-# attels.mjs changes the top photo every 3 seconds: take "&& node attels.mjs" out to switch it off.
+# attels.mjs makes the first screen: the yard and the tank below ground.
 # Usage: sh build.sh  (rebuilds the site, adds the offer, makes the zip)
 cd "$(dirname "$0")"
 B=$(ls -d "$LOCALAPPDATA"/Claude-Data/*/rpm/*/*/plugin_*/skills/build-website/build.mjs | head -1)

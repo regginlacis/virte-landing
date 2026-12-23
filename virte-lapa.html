@@ -787,16 +787,7 @@ main>section#cenas.ground{padding-bottom:64px}
 
 @media(min-width:861px) and (min-height:601px) and (max-height:760px){.offer-tank{margin-bottom:-40px}}
 
-/* VARIANT B. The tanks stand in the yard and sink 2 m into the ground while the page is scrolled. */
-.pits{--rise:62%}
-@keyframes sink{from{translate:0 calc(var(--rise)*-1)}}
-@keyframes measure{0%,84%{opacity:0}}
-@media(prefers-reduced-motion:no-preference) and (min-height:561px){@supports(animation-timeline:view()){
-.ground{view-timeline:--ground block}
-.pits .pit>img,.pits .two,.pits .wide{animation:sink linear both;animation-timeline:--ground;animation-range:entry 10svh entry 60svh}
-.pits .two,.pits .wide{animation-name:measure}}
-.by-hand .pit>img{translate:0 calc(var(--rise)*(var(--sunk,1) - 1))}
-.by-hand .two,.by-hand .wide{opacity:calc((var(--sunk,1) - .84)*6.25)}}
+/* Shorter texts, larger yard photo on phones. */
 .fine:empty{display:none}
 .extra{margin:16px 0 0;font-size:16px;line-height:1.5;color:#4a5b63;text-wrap:balance}
 @media(max-width:700px){main>section.kit{padding-bottom:32px}}
@@ -938,12 +929,6 @@ if (document.body.classList.contains("thank")) window.paldies(document);
   }));
   // A tap made before this file had loaded was kept by the small script in the head: answer it now.
   window.offerReady = true;
-  // The tanks sink into the ground as the page is scrolled. Browsers with scroll timelines do it in css alone; the rest get the same position from here.
-  const ground = document.querySelector(".ground");
-  if (!CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const sink = () => ground.style.setProperty("--sunk", Math.min(1, Math.max(0, ((innerHeight - ground.getBoundingClientRect().top) / innerHeight - .1) / .5)));
-    ground.classList.add("by-hand"); sink(); addEventListener("scroll", sink, { passive: true }); addEventListener("resize", sink);
-  }
   if (window.early) setTimeout(() => window.early.click());
   // A sent form opens the thank-you over the page and the address becomes paldies.html, so ads can count it there.
   // Reloading that address shows the same thank-you as a page. The name and number stay in this tab, never in the address.

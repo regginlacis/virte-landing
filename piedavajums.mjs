@@ -17,7 +17,6 @@ const offer = {
   after: { title: "Bezmaksas konsultācija: kura iekārta der tavai mājai", button: "Saņemt konsultāciju", about: "Uznirstošais logs: bezmaksas konsultācija" },
 };
 const here = new URL("./", import.meta.url), at = (f) => new URL(f, here);
-copyFileSync(at("photos/biovrt-izgriezta-tvertne.webp"), at("site/assets/img/biovrt-izgriezta-tvertne.webp"));
 copyFileSync(at("photos/komplekts.webp"), at("site/assets/img/komplekts.webp"));
 copyFileSync(at("photos/virte-logo.svg"), at("site/assets/img/virte-logo.svg"));
 for (const f of ["piegade", "iekspuse"]) copyFileSync(at(`photos/top/${f}.webp`), at(`site/assets/img/top-${f}.webp`));
@@ -29,7 +28,7 @@ const cross = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M1
 const popup = `<dialog class="offer" aria-labelledby="offer-title">
 <button class="offer-x" type="button" data-close aria-label="Aizvērt">${cross}</button>
 <div class="offer-say"><h2 id="offer-title" tabindex="-1" autofocus>${offer.now.title}</h2><p class="offer-big"><small>no </small>${offer.now.big.replace(" ", "&nbsp;")}</p><p class="offer-days" hidden></p></div>
-<img class="offer-tank" src="assets/img/biovrt-izgriezta-tvertne.webp" alt="VIRTE attīrīšanas iekārta" width="600" height="762" loading="lazy">
+<img class="offer-tank" src="assets/img/tvertne-gaisaka.webp" alt="VIRTE attīrīšanas iekārta" width="600" height="762">
 ${attributes}
 <input type="hidden" name="form-name" value="piedavajums"><input type="hidden" name="page"><input type="hidden" name="piedavajums" value="${offer.now.about}">
 <p hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
@@ -60,14 +59,14 @@ const logo = page.match(/assets\/img\/virte-logo-balts[^"]*\.svg/)[0];
 const contacts = page.match(/<p class="lead">Vai zvani pats:<\/p><address>[\s\S]*?<\/address>/)[0], map = contacts.match(/href="(https:\/\/www\.google[^"]*)"/)[1];
 page = page.replace(contacts, "");
 page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><img src="assets/img/virte-logo.svg" alt="VIRTE Tehnoloģijas" width="340" height="166">
-<p class="foot-links"><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="https://veikals.virte.lv/collections/all">E-veikals</a><a href="privacy.html">Privātuma politika</a></p>
+<p class="foot-links"><a href="mailto:info@virte.lv">info@virte.lv</a><a href="privacy.html">Privātuma politika</a><a href="${map}">Meliorācijas iela 19, Limbaži</a></p>
 <p class="foot-legal">SIA „VIRTE Tehnoloģijas”, reģ.&nbsp;nr.&nbsp;44103052685</p></footer>`);
 // A landing page has no menu: only the logo stays at the top.
 // The first screen: what it is, what it costs, two buttons.
 // 95 % and no smell: virte.lv, biological units. "Nostādina": virte.lv calls its septic tank a "nostādinātājs". VIRTE confirms before the real launch.
 // Guarantee 10 and 2 years, EN 12566-3, CE: the seals on both kits' own pictures in veikals.virte.lv, checked on 22.12.2026.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Bioloģiskā iekārta attīra ūdeni līdz&nbsp;95&nbsp;% un nesmird. Septiķis to tikai nostādina.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><button class="button" type="button" data-offer="" data-later="Saņemt konsultāciju">Rezervēt komplektu</button>${call}</div><p class="calm">Vispirms piezvanām un visu izrunājam.</p><p class="sure">Korpusam 10&nbsp;gadu garantija</p>`);
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead">Bioloģiskā iekārta attīra ūdeni līdz&nbsp;95&nbsp;% un nesmird. Septiķis to tikai nostādina.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN un piegādi<br>līdz 31. janvārim</span></p><div class="go"><button class="button" type="button" data-offer="" data-later="Saņemt konsultāciju">Rezervēt komplektu</button>${call}</div><p class="calm">Vispirms piezvanām un visu izrunājam</p><p class="sure">Korpusam 10&nbsp;gadu garantija</p>`);
 swap("<h1>Kanalizācija mājai ārpus pilsētas tīkla</h1>", "<h1>Māja ārpus pilsētas.<br>Kanalizācija kā pilsētā.</h1>");
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
@@ -85,19 +84,22 @@ const formAt = page.match(/<section class="enquire[^>]*>/)[0];
 // Short on purpose: yard, the two kits below ground with prices, everything that comes, one client, the form.
 swap(formAt, `<section class="ground" id="cenas"><picture><source media="(max-width:500px)" srcset="assets/img/zeme-tel.webp"><img class="soil" src="assets/img/zeme.webp" width="1200" height="750" fetchpriority="low" alt=""></picture><div class="pits">
 <p class="two">2 m</p><div class="say"><p class="below">zem zemes</p><h2>Izvēlies komplektu</h2></div>
-${offer.kits.map((k, n) => `<article class="pit"><img src="assets/img/tvertne-gaisaka.webp" width="600" height="762" alt="Attīrīšanas iekārta ${k.model}"><p class="wide">${k.wide}</p><h3>${k.name}</h3><p class="price" data-until><b>${k.price}</b></p><p class="does">Attīra ${k.facts[0][1]} dienā</p><button class="button" type="button" data-offer="${n}" data-later="Uzzināt cenu" aria-label="Rezervēt: ${k.name}, ${k.price}">Rezervēt</button></article>`).join("")}
+${offer.kits.map((k, n) => `<article class="pit"><img data-offer="${n}" src="assets/img/tvertne-gaisaka.webp" width="600" height="762" alt="Attīrīšanas iekārta ${k.model}"><p class="wide">${k.wide}</p><h3>${k.name}</h3><p class="price" data-until><b>${k.price}</b></p><p class="does">Attīra ${k.facts[0][1]} dienā</p><button class="button" type="button" data-offer="${n}" data-later="Uzzināt cenu" aria-label="Rezervēt: ${k.name}, ${k.price}">Rezervēt</button></article>`).join("")}
 <div class="promises"><p class="promise" data-until><b>Kavējam piegādi? Atmaksājam 100&nbsp;€ par&nbsp;katru nedēļu.</b> Piegādes nedēļa ir ierakstīta līgumā.</p>
 <p class="promise"><b>Atbilst Eiropas standartam.</b> CE, EN&nbsp;12566-3. Tehnoloģijai 2&nbsp;gadu&nbsp;garantija.</p></div>
 <p class="fine" data-later="Der zemei, kas uzsūc ūdeni. Pati iekārta maksā no 1840 € ar PVN.">Der zemei, kas uzsūc ūdeni. Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></div></section>
 <section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><picture><source media="(max-width:500px)" srcset="assets/img/komplekts-tel.webp"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"></picture><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
 <ul class="kit-list" aria-hidden="true">${parts.map(([name], n) => `<li data-part="${n}"${n ? "" : ' class="is-on"'}>${name}</li>`).join("")}</ul></section>
-<section class="voice" aria-label="Atsauksme un ražotne"><img class="deep" src="assets/img/udens.webp" width="1600" height="800" loading="lazy" alt=""><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure class="word"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure><figure class="factory"><img src="assets/img/cehs.webp" width="840" height="630" loading="lazy" alt="VIRTE ražotnē darbinieks gatavo tvertnes detaļu"><figcaption>Ražojam Limbažos jau&nbsp;20&nbsp;gadus</figcaption></figure></section>
+<section class="voice" aria-label="Atsauksme un ražotne"><img class="deep" src="assets/img/udens.webp" width="1600" height="800" loading="lazy" alt=""><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure class="word"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure><figure class="factory"><picture><source media="(max-width:500px)" srcset="assets/img/krava-tel.webp"><img src="assets/img/krava.webp" width="1400" height="1050" loading="lazy" alt="Kravas auto, piekrauts ar VIRTE tvertnēm"></picture><figcaption>Ražojam Limbažos jau&nbsp;20&nbsp;gadus</figcaption></figure></section>
 ${formAt}`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');
 // One bar on phones, the same two buttons in the same order as on the first screen.
 page = page.replace(/<div class="phone-bar">[\s\S]*?<\/div>/, () => `<div class="phone-bar is-away"><a class="button book" href="#cenas" data-later="Bezmaksas konsultācija">Rezervēt no&nbsp;${offer.now.big.replace(" ", "&nbsp;")}</a><a class="button call" href="tel:+37129620679">Zvanīt</a></div>`);
+// A tap before the scripts have loaded is remembered, offer.js answers it.
+swap("</head>", `<script>addEventListener("click",function(e){var b=e.target.closest("[data-offer]");if(b&&!window.offerReady)window.early=b})</script>
+</head>`);
 if (review) swap('</head>', '<meta name="robots" content="noindex">\n</head>');
 copyFileSync(at("photos/kopsavilkums.jpg"), at("site/assets/img/kopsavilkums.jpg"));
 if (address) swap('</head>', `<link rel="canonical" href="${address}"><meta property="og:image" content="${address}assets/img/kopsavilkums.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${address}">\n</head>`);
@@ -147,6 +149,9 @@ writeFileSync(at("site/assets/offer.js"), `(() => {
     pick(b.dataset.offer);
     box.showModal();
   }));
+  // A tap made before this file had loaded was kept by the small script in the head: answer it now.
+  window.offerReady = true;
+  if (window.early) setTimeout(() => window.early.click());
   // A sent form opens the thank-you over the page and the address becomes paldies.html, so ads can count it there.
   // Reloading that address shows the same thank-you as a page. The name and number stay in this tab, never in the address.
   const done = document.querySelector(".done"), online = location.protocol.startsWith("http") && !document.documentElement.dataset.single, was = document.title;

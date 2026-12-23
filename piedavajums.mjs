@@ -62,12 +62,12 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 <p class="foot-links"><a href="mailto:info@virte.lv">info@virte.lv</a><a href="privacy.html">Privātuma politika</a><a href="${map}">Meliorācijas iela 19, Limbaži</a></p>
 <p class="foot-legal">SIA „VIRTE Tehnoloģijas”, reģ.&nbsp;nr.&nbsp;44103052685</p></footer>`);
 // A landing page has no menu: only the logo stays at the top.
-// The first screen: what it is, the offer in the client's own words, the price, two buttons.
+// The first screen: the whole offer is the headline (what, price, deadline), then two buttons.
 // 95 % and no smell: virte.lv, biological units. "Nostādina": virte.lv calls its septic tank a "nostādinātājs". VIRTE confirms before the real launch.
 // Guarantee 10 and 2 years, EN 12566-3, CE: the seals on both kits' own pictures in veikals.virte.lv, checked on 22.12.2026.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead deal" data-later="Iekārta, kompresors, nosēdaka un infiltrācijas lauks.">Slēdz līgumu līdz 31.&nbsp;janvārim un saņem to vēl par 2026.&nbsp;gada&nbsp;cenu.</p><p class="lead cost-line" data-later="Cenu pateiksim pa tālruni."><b>no 2600 €</b><span>ar PVN<br>un piegādi</span></p><div class="go"><button class="button" type="button" data-offer="" data-later="Saņemt konsultāciju">Rezervēt komplektu</button>${call}</div><p class="calm">Bioloģiska attīrīšana līdz&nbsp;95&nbsp;%, nesmird</p><p class="sure">Korpusam 10&nbsp;gadu garantija</p>`);
-swap("<h1>Kanalizācija mājai ārpus pilsētas tīkla</h1>", "<h1>Kanalizācijas komplekts mājai ārpus&nbsp;pilsētas</h1>");
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead deal" data-later="Iekārta, kompresors, nosēdaka un infiltrācijas lauks. Cenu pateiksim pa tālruni.">Slēdz līgumu par 2026.&nbsp;gada cenu.<br>PVN un piegāde iekļauta.</p><div class="go"><button class="button" type="button" data-offer="" data-later="Saņemt konsultāciju">Rezervēt komplektu</button>${call}</div><p class="calm">Bioloģiska attīrīšana līdz&nbsp;95&nbsp;%, nesmird</p><p class="sure">Korpusam 10&nbsp;gadu garantija</p>`);
+swap("<h1>Kanalizācija mājai ārpus pilsētas tīkla</h1>", '<h1>Kanalizācijas komplekts mājai <span data-until>no&nbsp;2600&nbsp;€ tikai līdz&nbsp;31.&nbsp;janvārim</span></h1>');
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
 const parts = [

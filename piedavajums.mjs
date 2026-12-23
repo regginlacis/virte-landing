@@ -62,12 +62,12 @@ page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<fo
 <p class="foot-links"><a href="mailto:info@virte.lv">info@virte.lv</a><a href="privacy.html">Privātuma politika</a><a href="${map}">Meliorācijas iela 19, Limbaži</a></p>
 <p class="foot-legal">SIA „VIRTE Tehnoloģijas”, reģ.&nbsp;nr.&nbsp;44103052685</p></footer>`);
 // A landing page has no menu: only the logo stays at the top.
-// The first screen: the whole offer is the headline (what, price, deadline), then two buttons.
+// The first screen: a question and its answer, one line with the price, two buttons. VAT, guarantee, 95 % and the deadline stand lower down and in the pop-up.
 // 95 % and no smell: virte.lv, biological units. "Nostādina": virte.lv calls its septic tank a "nostādinātājs". VIRTE confirms before the real launch.
 // Guarantee 10 and 2 years, EN 12566-3, CE: the seals on both kits' own pictures in veikals.virte.lv, checked on 22.12.2026.
 const call = '<a class="button plain" href="tel:+37129620679">Zvanīt<i>&nbsp;29 620 679</i></a>';
-swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead deal" data-later="Iekārta, kompresors, nosēdaka un infiltrācijas lauks. Cenu pateiksim pa tālruni.">Slēdz līgumu par 2026.&nbsp;gada cenu.<br>PVN un piegāde iekļauta.</p><div class="go"><button class="button" type="button" data-offer="" data-later="Saņemt konsultāciju">Rezervēt komplektu</button>${call}</div><p class="calm">Bioloģiska attīrīšana līdz&nbsp;95&nbsp;%, nesmird</p><p class="sure">Korpusam 10&nbsp;gadu garantija</p>`);
-swap("<h1>Kanalizācija mājai ārpus pilsētas tīkla</h1>", '<h1>Kanalizācijas komplekts mājai <span data-until>no&nbsp;2600&nbsp;€ tikai līdz&nbsp;31.&nbsp;janvārim</span></h1>');
+swap('<p class="lead">Pilns komplekts no 2600 € ar PVN un piegādi. Cena spēkā līdz 31. janvārim.</p>', `<p class="lead deal" data-later="Iekārta, kompresors, nosēdaka un infiltrācijas lauks. Cenu pateiksim pa tālruni.">Komplekts no&nbsp;<b>2600&nbsp;€</b> ar&nbsp;piegādi.</p><div class="go"><button class="button" type="button" data-offer="" data-later="Saņemt konsultāciju">Rezervēt komplektu</button>${call}</div>`);
+swap("<h1>Kanalizācija mājai ārpus pilsētas tīkla</h1>", '<h1>Mājai nav kanalizācijas? <span>Atve<i>d</i>īsim.</span></h1>');
 // A landing page: first screen, the kit with prices, the form. Nothing else.
 // name, dot x %, dot y %, outline of the part in the 1670 x 942 photo. Later ones lie on top.
 const parts = [
@@ -81,17 +81,17 @@ const parts = [
   ["Ventilācija", 6.8, 68, "56,406 136,406 154,852 102,860 72,440"],
 ];
 const formAt = page.match(/<section class="enquire[^>]*>/)[0];
-// Short on purpose: yard, the two kits below ground with prices, everything that comes, one client, the form.
+// Short on purpose: the truck, the two kits below ground with prices, everything that comes, one client, the form.
 swap(formAt, `<section class="ground" id="cenas"><picture><source media="(max-width:500px)" srcset="assets/img/zeme-tel.webp"><img class="soil" src="assets/img/zeme.webp" width="1200" height="750" fetchpriority="low" alt=""></picture><div class="pits">
 <p class="two">2 m</p><div class="say"><p class="below">zem zemes</p><h2>Izvēlies komplektu</h2></div>
 ${offer.kits.map((k, n) => `<article class="pit"><img data-offer="${n}" src="assets/img/tvertne-gaisaka.webp" width="600" height="762" alt="Attīrīšanas iekārta ${k.model}"><p class="wide">${k.wide}</p><h3>${k.name}</h3><p class="price" data-until><b>${k.price}</b></p><p class="does">Attīra ${k.facts[0][1]} dienā</p><button class="button" type="button" data-offer="${n}" data-later="Uzzināt cenu" aria-label="Rezervēt: ${k.name}, ${k.price}">Rezervēt</button></article>`).join("")}
-<div class="promises"><p class="promise" data-until><b>Kavējam piegādi? Atmaksājam 100&nbsp;€ par&nbsp;katru nedēļu.</b> Piegādes nedēļa ir ierakstīta līgumā.</p>
-<p class="promise"><b>Atbilst Eiropas standartam.</b> CE, EN&nbsp;12566-3. Tehnoloģijai 2&nbsp;gadu&nbsp;garantija.</p></div>
+<div class="promises"><p class="promise" data-until><b>Kavējam piegādi? Atmaksājam 100&nbsp;€ par&nbsp;katru nedēļu.</b> Cenā ir PVN un&nbsp;piegāde. Piegādes nedēļa ir ierakstīta līgumā.</p>
+<p class="promise"><b>Atbilst Eiropas standartam.</b> CE, EN&nbsp;12566-3. Garantija korpusam 10&nbsp;gadi, tehnoloģijai 2&nbsp;gadi. Attīra līdz&nbsp;95&nbsp;%, nesmird.</p></div>
 <p class="fine" data-later="Der zemei, kas uzsūc ūdeni. Pati iekārta maksā no 1840 € ar PVN."></p></div></section>
 <section class="kit" id="komplekts"><h2>Šo visu tev atvedam</h2>
 <div class="kit-photo"><picture><source media="(max-width:500px)" srcset="assets/img/komplekts-tel.webp"><img src="assets/img/komplekts.webp" width="1670" height="942" loading="lazy" alt="Viss BioVRT komplekts uz laukuma: iekārta, kompresors, nosēdaka, caurules un savienojumi"></picture><svg viewBox="0 0 1670 942" aria-hidden="true">${parts.map(([, , , shape], n) => `<polygon data-part="${n}"${n ? "" : ' class="is-on"'} points="${shape}"/>`).join("")}</svg>${parts.map(([name, x, y], n) => `<button type="button" data-part="${n}"${x < 15 ? ' class="to-right"' : x > 80 ? ' class="to-left is-on"' : ""} style="left:${x}%;top:${y}%"><span>${name}</span></button>`).join("")}</div>
 <ul class="kit-list" aria-hidden="true">${parts.map(([name], n) => `<li data-part="${n}"${n ? "" : ' class="is-on"'}>${name}</li>`).join("")}</ul><p class="extra">Pieslēguma caurules, kabelis un oļi jāpērk atsevišķi.</p></section>
-<section class="voice" aria-label="Atsauksme un ražotne"><img class="deep" src="assets/img/udens.webp" width="1600" height="800" loading="lazy" alt=""><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure class="word"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure><figure class="factory"><picture><source media="(max-width:500px)" srcset="assets/img/krava-tel.webp"><img src="assets/img/krava.webp" width="1400" height="1050" loading="lazy" alt="Kravas auto, piekrauts ar VIRTE tvertnēm"></picture><figcaption>Ražojam Limbažos jau&nbsp;20&nbsp;gadus</figcaption></figure></section>
+<section class="voice" aria-label="Atsauksme un ražotne"><img class="deep" src="assets/img/udens.webp" width="1600" height="800" loading="lazy" alt=""><svg viewBox="0 0 28 33" aria-hidden="true">${readFileSync(at("photos/virte-v.svg"), "utf8").match(/<path[^>]*>/)[0].replace(/ (transform|fill)="[^"]*"/g, "")}</svg><figure class="word"><blockquote>„${said.text}”</blockquote><figcaption><b>${said.by}</b>${said.since}</figcaption></figure><figure class="factory"><picture><source media="(max-width:500px)" srcset="assets/img/tvertnu-rinda-tel.webp"><img src="assets/img/tvertnu-rinda-1400.webp" width="1400" height="1120" loading="lazy" alt="VIRTE tvertnes rindā pie ražotnes"></picture><figcaption>Ražojam Limbažos jau&nbsp;20&nbsp;gadus</figcaption></figure></section>
 ${formAt}`);
 swap('Šos datus izmantojam tikai, lai atbildētu uz tavu pieteikumu. ', 'Numuru izmantosim tikai, lai tev atzvanītu. ');
 swap('<button class="button" type="submit">Uzzināt cenu</button>', '<button class="button" type="submit">Piezvaniet man</button>');

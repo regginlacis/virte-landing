@@ -1,7 +1,7 @@
 // Runs after forma.mjs: makes the thank-you page site/paldies.html, tidies the privacy and 404 pages, and adds the tracking.
 // All codes stand in kodi.txt. Without any tracking code there is no tracking and no cookie question.
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
-import { track, atzvana, sendTo, web3, live, adrese } from "./kodi.mjs";
+import { track, atzvana, sendTo, live, adrese } from "./kodi.mjs";
 const at = (f) => new URL(f, import.meta.url), read = (f) => readFileSync(at("site/" + f), "utf8"), write = (f, text) => writeFileSync(at("site/" + f), text);
 const tracking = Object.values(track).some(Boolean);
 
@@ -17,6 +17,24 @@ const script = tracking ? `<script src="assets/track.js?v=${Date.now().toString(
 const vPath = readFileSync(at("photos/virte-v.svg"), "utf8").match(/ d="([^"]+)"/)[1];
 writeFileSync(at("site/assets/udens.js"), readFileSync(at("udens.js"), "utf8"));
 const calls = (to) => `Piezvanīsim${atzvana ? " " + atzvana : ""}${to}.`;
+// The words of the thank-you, for the pop-up and for the page: the name, the kit and the number that was left.
+write("assets/paldies.js", `window.paldies = (root) => {
+  const one = (s) => root.querySelector(s);
+  let d = window.said; if (!d) try { d = JSON.parse(sessionStorage.getItem("paldies")); } catch {}
+  if (!d) return;
+  // The first name, the way it is said when speaking to somebody: Jānis, Jāni. Mārtiņš, Mārtiņ.
+  let name = (d.name || "").trim().split(/\\s+/)[0];
+  if (name) name = name[0].toLocaleUpperCase("lv") + name.slice(1);
+  if (name.length > 4 && /[^s]is$/.test(name)) name = name.slice(0, -1); else if (/ņš$/.test(name)) name = name.slice(0, -1);
+  const intime = Date.now() <= new Date("${ends}");
+  one("h1,h2").textContent = (intime ? "Tu paspēji" : "Paldies") + (name ? ", " + name : "") + "!";
+  one(".prize").hidden = true;
+  if (intime) { one(".prize b").textContent = d.kit ? d.kit.name + " par " + d.kit.price.replace(" ", "\\u00a0") : "Komplekts par 2026.\\u00a0gada cenu"; one(".prize span").innerHTML = (d.kit ? "2026.&nbsp;gada cena" : "Tā") + " ir tava, ja&nbsp;līgumu noslēdzam līdz 31.&nbsp;janvārim."; one(".prize").hidden = false; }
+  if (d.phone) one(".heard").textContent = ${JSON.stringify("Pieteikums ir saņemts. " + calls("*"))}.replace("*", " uz " + d.phone.replaceAll(" ", "\\u00a0"));
+  one(".test").textContent = d.test ? "Šis ir priekšskatījums, tāpēc numurs nekur netika nosūtīts." : "";
+};
+if (document.body.classList.contains("thank")) window.paldies(document);
+`);
 write("paldies.html", `<!DOCTYPE html>
 <html lang="lv">
 <head>
@@ -40,32 +58,15 @@ ${header}
 <p class="own">Numurs nepareizs? <a href="tel:+37129620679">Zvani 29&nbsp;620&nbsp;679</a></p>
 <p class="test"></p>
 </div></main>
-<footer class="tiny"><span>SIA "VIRTE Tehnoloģijas"</span><a href="privacy.html">Privātums</a></footer>
-<script>(() => {
-  const one = (s) => document.querySelector(s);
-  let d; try { d = JSON.parse(sessionStorage.getItem("paldies")); } catch {}
-  if (!d) return;
-  // The first name, the way it is said when speaking to somebody: Jānis, Jāni. Mārtiņš, Mārtiņ.
-  let name = (d.name || "").trim().split(/\\s+/)[0];
-  if (name) name = name[0].toLocaleUpperCase("lv") + name.slice(1);
-  if (name.length > 4 && /[^s]is$/.test(name)) name = name.slice(0, -1); else if (/ņš$/.test(name)) name = name.slice(0, -1);
-  const intime = Date.now() <= new Date("${ends}");
-  one("h1").textContent = (intime ? "Tu paspēji" : "Paldies") + (name ? ", " + name : "") + "!";
-  if (intime) { one(".prize b").textContent = d.kit ? d.kit.name + " par " + d.kit.price.replace(" ", "\\u00a0") : "Komplekts par 2026.\\u00a0gada cenu"; if (!d.kit) one(".prize span").innerHTML = "Tā ir tava, ja&nbsp;līgumu noslēdzam līdz 31.&nbsp;janvārim."; one(".prize").hidden = false; }
-  if (d.phone) one(".heard").textContent = ${JSON.stringify("Pieteikums ir saņemts. " + calls("*"))}.replace("*", " uz " + d.phone.replaceAll(" ", "\\u00a0"));
-  if (d.test) one(".test").textContent = "Šis ir priekšskatījums, tāpēc numurs nekur netika nosūtīts.";
-})();</script>
+<footer class="tiny"><span>SIA „VIRTE Tehnoloģijas”</span><a href="privacy.html">Privātuma politika</a></footer>
+<script src="assets/paldies.js?v=${Date.now().toString(36)}"></script>
 <script src="assets/udens.js?v=${Date.now().toString(36)}"></script>
 ${script}</body>
 </html>
 `);
 
-// What the privacy page says follows what the page really does.
-const keeper = web3 ? "Pieteikumu mums e-pastā nogādā formu pakalpojums Web3Forms (Web3Creative, Indija, serveri ASV)." : sendTo.includes("google.com") ? "Pieteikumus glabājam savā Google tabulā un saņemam e-pastā." : sendTo.includes("formspree") ? "Pieteikumu mums e-pastā nogādā formu pakalpojums Formspree (ASV)." : "";
-const legal = [`Par taviem datiem atbild SIA "VIRTE Tehnoloģijas", reģ. nr. 44103052685, Meliorācijas iela 19, Limbaži, <a href="mailto:info@virte.lv">info@virte.lv</a>.`,
-  "Kad nosūti formu, saņemam tavu vārdu, telefona numuru, izvēlēto komplektu un to, no kuras lapas vai reklāmas atnāci.",
-  "Datus izmantojam tikai, lai tev piezvanītu un sagatavotu piedāvājumu. Datus nepārdodam.", keeper,
-  `Vari jebkurā laikā lūgt savus datus parādīt, labot vai dzēst, rakstot uz info@virte.lv. Ja domā, ka ar datiem rīkojamies nepareizi, vari sūdzēties <a href="https://www.dvi.gov.lv/">Datu valsts inspekcijā</a>.`].filter(Boolean).map((p) => `<p>${p}</p>`).join("");
+// The privacy page is VIRTE's own policy, word for word, from their shop: privatuma-politika.html.
+const legal = readFileSync(at("privatuma-politika.html"), "utf8").replace(/<!--[\s\S]*?-->\s*/, "").trim();
 // Privacy and 404 get the same header and footer as the page itself.
 const partners = [track.meta && "Meta", (track.google || track.ads || track.gtm) && "Google"].filter(Boolean).join(" un ");
 for (const f of ["privacy.html", "404.html"]) {
@@ -75,6 +76,7 @@ for (const f of ["privacy.html", "404.html"]) {
   if (f === "privacy.html" && !html.includes('name="robots"')) html = html.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
   if (tracking) html = html.replace("</body>", script + "</body>");
   if (tracking && f === "privacy.html") html = html.replace(/(<section class="legal">[\s\S]*?)(<\/section>)/, `$1<p>Ja piekriti sīkdatnēm, ${partners} saņem ziņu, ka lapa ir apmeklēta un pieteikums nosūtīts. Tā redzam, kura reklāma strādā. Tavu vārdu un numuru šādi nenododam. Bez piekrišanas nekas netiek ielādēts.</p><p><button class="button" type="button" data-cookies>Mainīt sīkdatņu izvēli</button></p>$2`);
+  if (f === "privacy.html") html = html.replace("<h1>Privātums</h1>", "<h1>Privātuma politika</h1>").replace(/<title>[^<]*<\/title>/, "<title>Privātuma politika | VIRTE Tehnoloģijas</title>");
   if (f === "privacy.html") html = html.replace(/<section class="legal">[\s\S]*?(?=<p>Ja piekriti sīkdatnēm|<\/section>)/, () => `<section class="legal">${legal}`);
   write(f, html);
 }
@@ -100,9 +102,9 @@ if (tracking) {
     }
     lead();
   }
-  // A sent form counts once. Opening or reloading the thank-you page by hand, or a try-out on the preview, does not.
+  // A sent form counts once, in the pop-up or on the thank-you page. Reloading it, or a try-out on the preview, does not.
+  addEventListener("paldies", () => { if (window.dataLayer) lead(); });
   function lead() {
-    if (!document.body.classList.contains("thank")) return;
     let d; try { d = JSON.parse(sessionStorage.getItem("paldies")); } catch {}
     if (!d || d.test || d.counted) return;
     d.counted = true; sessionStorage.setItem("paldies", JSON.stringify(d));

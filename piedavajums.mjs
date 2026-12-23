@@ -28,20 +28,18 @@ const cross = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M1
 // Two pop-ups: the form, and the thank-you with the water. paldies.html is the same thank-you as a page of its own.
 const popup = `<dialog class="offer" aria-labelledby="offer-title">
 <button class="offer-x" type="button" data-close aria-label="Aizvērt">${cross}</button>
-<div class="offer-top"><div><h2 id="offer-title" tabindex="-1" autofocus>${offer.now.title}</h2><p class="offer-big"><small>no </small>${offer.now.big.replace(" ", "&nbsp;")}</p><p class="offer-days" hidden></p></div>
-<img src="assets/img/biovrt-izgriezta-tvertne.webp" alt="VIRTE attīrīšanas iekārta" width="600" height="762" loading="lazy"></div>
-<div class="offer-body">
+<div class="offer-say"><h2 id="offer-title" tabindex="-1" autofocus>${offer.now.title}</h2><p class="offer-big"><small>no </small>${offer.now.big.replace(" ", "&nbsp;")}</p><p class="offer-days" hidden></p></div>
+<img class="offer-tank" src="assets/img/biovrt-izgriezta-tvertne.webp" alt="VIRTE attīrīšanas iekārta" width="600" height="762" loading="lazy">
 ${attributes}
 <input type="hidden" name="form-name" value="piedavajums"><input type="hidden" name="page"><input type="hidden" name="piedavajums" value="${offer.now.about}">
 <p hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
 <input type="hidden" name="komplekts" value="Nav izvēlēts">
-<p class="offer-ask">Kam lai piezvanām?</p>
-${field("o-name", "Tavs vārds", 'name="name" autocomplete="given-name" enterkeyhint="next"', "Ieraksti savu vārdu.")}
-${field("o-phone", "Tavs tālrunis", 'name="phone" type="tel" inputmode="tel" enterkeyhint="send" placeholder="+371" autocomplete="tel" pattern="[+0-9 \\(\\)\\-]{7,20}"', "Ieraksti tālruņa numuru.")}
+<div class="offer-fields">${field("o-name", "Vārds", 'name="name" autocomplete="given-name" enterkeyhint="next"', "Ieraksti savu vārdu.")}
+${field("o-phone", "Tālrunis", 'name="phone" type="tel" inputmode="tel" enterkeyhint="send" placeholder="+371" autocomplete="tel" pattern="[+0-9 \\(\\)\\-]{7,20}"', "Ieraksti tālruņa numuru.")}</div>
 <button class="button" type="submit">${offer.now.button}</button>
 <p role="status"></p>
-<p class="consent"><span data-later="Bez maksas.">Šis vēl nav pasūtījums.</span> <a href="privacy.html" target="_blank">Privātuma politika</a></p>
-</form></div></dialog>
+<p class="consent">Piezvanīsim un visu izrunāsim.<br><span data-later="Tas ir bez maksas.">Šis vēl nav pasūtījums.</span> <a href="privacy.html" target="_blank">Privātuma politika</a></p>
+</form></dialog>
 <dialog class="done" aria-labelledby="done-title"><canvas class="water" aria-hidden="true"></canvas>
 <button class="offer-x" type="button" data-close aria-label="Aizvērt">${cross}</button>
 <div class="won"><svg class="mark" viewBox="0 0 28 32.8" aria-hidden="true"><path fill="#fff" d="${vPath}"/></svg>
@@ -61,7 +59,7 @@ const logo = page.match(/assets\/img\/virte-logo-balts[^"]*\.svg/)[0];
 // The form is one row: question, phone, button. E-mail and address stand in the footer.
 const contacts = page.match(/<p class="lead">Vai zvani pats:<\/p><address>[\s\S]*?<\/address>/)[0], map = contacts.match(/href="(https:\/\/www\.google[^"]*)"/)[1];
 page = page.replace(contacts, "");
-page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><img src="assets/img/virte-logo.svg" alt="VIRTE Tehnoloģijas" width="340" height="166" loading="lazy">
+page = page.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => `<footer class="site-footer"><img src="assets/img/virte-logo.svg" alt="VIRTE Tehnoloģijas" width="340" height="166">
 <p class="foot-links"><a href="mailto:info@virte.lv">info@virte.lv</a><a href="${map}">Meliorācijas iela 19, Limbaži</a><a href="https://veikals.virte.lv/collections/all">E-veikals</a><a href="privacy.html">Privātuma politika</a></p>
 <p class="foot-legal">SIA „VIRTE Tehnoloģijas”, reģ.&nbsp;nr.&nbsp;44103052685</p></footer>`);
 // A landing page has no menu: only the logo stays at the top.

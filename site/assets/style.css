@@ -813,3 +813,17 @@ main>section#cenas.ground{padding-bottom:64px}
 @media(min-width:701px){.yard{width:66vw;--fade:linear-gradient(90deg,#0f1f2b,rgb(15 31 43/.92) 12%,rgb(15 31 43/.6) 25%,rgb(15 31 43/.15) 38%,rgb(15 31 43/0) 48%)}.yard img{object-position:22% 40%}}
 @media(min-width:701px) and (max-width:900px) and (min-height:561px){.hero-van,.hero-van:has(>.yard){min-height:620px}.yard{width:100%;height:68%;top:auto;--fade:linear-gradient(#0f1f2b,rgb(15 31 43/.8) 22%,rgb(15 31 43/.2) 46%,rgb(15 31 43/0) 60%)}.yard img{object-position:0 30%}}
 .voice .factory img{object-position:70% 70%}
+/* the kits: not sure which one is the reason to call */
+@media(min-width:901px){.yard{width:58vw;--fade:linear-gradient(90deg,#0f1f2b,rgb(15 31 43/.7) 7%,rgb(15 31 43/.2) 17%,rgb(15 31 43/0) 26%)}.yard img{width:107%;object-position:0 40%}}
+.which{margin:12px 0 0;font-size:17px;line-height:1.45}
+.which a{display:inline-block;padding-block:10px;margin-block:-10px;color:#fff;font-weight:700;text-underline-offset:4px;white-space:nowrap}
+@media(min-width:1000px){.pits>.say{height:0;overflow:visible}.which{margin-top:16px}.which a{display:block;margin:0}}
+.ground .soil{object-position:50% 0}
+/* after the delivery: the yard, where only the lids show */
+main>section.after{position:relative;isolation:isolate;margin:0;padding:40px var(--edge) 0;height:min(118vw,620px);box-sizing:border-box;overflow:hidden;background:#101d14;color:#fff}
+.after img{position:absolute;z-index:-2;inset:auto 0 0;width:100%;height:78%;object-fit:cover;object-position:42% 100%}
+.after:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#101d14 22%,rgb(16 29 20/.72) 36%,rgb(16 29 20/0) 62%)}
+.after h2{color:#fff}
+.after p{margin:12px 0 0;font-size:18px;line-height:1.45}
+@media(min-width:701px){main>section.after{display:flex;align-items:center;height:min(44vw,640px);padding-block:0}.after img{inset:0 0 0 auto;width:78%;height:100%;object-position:50% 88%}.after:before{background:linear-gradient(90deg,#101d14 22%,rgb(16 29 20/.86) 38%,rgb(16 29 20/.3) 58%,rgb(16 29 20/0) 74%)}.after h2{max-width:8em}.after p{margin-top:20px;font-size:21px}}
+main>section.after+section.voice{margin-top:16px}

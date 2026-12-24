@@ -8,7 +8,7 @@ const css = read("assets/style.css").replace(/url\((fonts\/[^)]+)\)/g, (_, f) =>
 const privacy = read("privacy.html").match(/<section class="legal">([\s\S]*?)<\/section>/)[1];
 let page = read("index.html"), scripts = "";
 page = page.replace('<html ', '<html data-single="1" ').replace(/<link rel="apple-touch-icon"[^>]*>/, "").replace(/<link rel="icon"[^>]*png[^>]*>/, "").replace(/<script src="assets\/track\.js[^>]*><\/script>\n?/, "").replace(/<link rel="preload"[^>]*>\n?/g, "").replace(/<meta property="og:image[^>]*>\n?/g, "")
-  .replace(/<source media[^>]*>/g, "").replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}
+  .replace(/srcset="(assets\/[^"?]+)"/g, (_, f) => `srcset="${data(f)}"`).replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}
 .privacy{box-sizing:border-box;width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:32px 24px;border:0;border-radius:20px;color:#14262e;background:#fff;overflow:auto}.privacy::backdrop{background:rgb(6 36 48/.56)}.privacy>h2{margin:0 0 24px;font-size:30px;font-weight:800;line-height:1.1}.privacy>h2:focus{outline:0}.privacy>form{position:sticky;bottom:-32px;margin:24px 0 -32px;padding:16px 0 24px;background:#fff}.privacy .legal{padding:0}.privacy .button{margin-top:32px;border:0;border-radius:14px;background:var(--go);color:#fff}</style>`)
   .replace(/<script src="(assets\/[\w-]+\.js)[^"]*" defer><\/script>\n?/g, (_, f) => { scripts += `<script>${read(f).replace(/<\/script/g, "<\\/script")}</script>\n`; return ""; })
   .replace(/(src|href)="(assets\/[^"?]+)"/g, (_, a, f) => `${a}="${data(f)}"`)
